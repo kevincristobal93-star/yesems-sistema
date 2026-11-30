@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const pool = require('./config/db');
 const cursoRoutes = require('./routes/curso.routes');
 const categoriaRoutes = require('./routes/categoria.routes');
 const usuarioRoutes = require('./routes/usuario.routes');
@@ -19,16 +18,6 @@ app.use(express.urlencoded({ extended: true }));
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, mensaje: 'API YES EMS funcionando' });
-});
-
-app.get('/api/db-test', async (req, res) => {
-  try {
-    const resultado = await pool.query('SELECT NOW() AS fecha, current_database() AS base');
-    res.json({ ok: true, ...resultado.rows[0] });
-  } catch (error) {
-    console.error('Error al consultar la base de datos:', error);
-    res.status(500).json({ ok: false, error: error.message });
-  }
 });
 
 app.use('/api/cursos', cursoRoutes);

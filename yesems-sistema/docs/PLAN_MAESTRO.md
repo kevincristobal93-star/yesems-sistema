@@ -1,15 +1,22 @@
 # Plan maestro — Atención educativa YES EMS
 
-**Estado:** Fase 1 autorizada por el usuario; S1-01 implementada. Las siguientes tareas siguen pendientes de aprobación individual.
+**Estado:** La dirección de producto quedó aprobada el 30 de noviembre de 2026: el Admin existente será el centro de operación, organizado por áreas. Fase 1 autorizada; S1-01 implementada. Las siguientes tareas siguen pendientes de aprobación individual.
 **Fuente de verdad:** este documento; se actualizará si una fase aprobada descubre que el código o las decisiones ya cambiaron.
 **Auditoría inicial:** 25 de noviembre de 2026.
 **Alcance inmediato:** ejecutar una tarea aprobada a la vez; pedir aprobación antes de continuar a la siguiente.
 
-## 1. Decisión de arquitectura propuesta
+## 1. Decisión de arquitectura aprobada
 
-Construir **Atención educativa dentro de la misma plataforma y API**, como un espacio claramente separado del panel académico actual. Tendrá navegación y vistas propias, pero reutilizará la autenticación, los usuarios/clientes, las inscripciones y los pagos existentes cuando corresponda. No se propone crear otra aplicación ni duplicar cuentas.
+El **Admin actual evolucionará para ser el centro de operación de YES EMS**. Atención educativa se integrará dentro de ese mismo panel y API como un área nueva, con navegación y vistas propias; no será un sistema ni un login independientes. La organización propuesta es:
 
-Las solicitudes de servicios y las asesorías serán registros propios, no inscripciones disfrazadas. Se relacionarán con `usuarios` y podrán referenciar un curso, una inscripción o un pago cuando sea pertinente. El panel administrativo actual debe conservar sus funciones: cursos y disponibilidad, inscripciones, pagos, constancias, seguimiento, aula virtual, respaldos y administración de cuentas.
+- **Inicio:** resumen operativo y accesos a pendientes prioritarios.
+- **Atención educativa:** inicio de atención, clientes, solicitudes, asesorías y agenda.
+- **Operación académica:** cursos y disponibilidad, inscripciones, aula virtual, módulos y constancias.
+- **Administración:** pagos, reportes, respaldos, cuentas y configuración.
+
+Se conservarán las funciones actuales del Admin y se reorganizarán gradualmente; una nueva pantalla o área no sustituirá ni duplicará los módulos existentes. Se reutilizarán autenticación, usuarios/clientes, inscripciones y pagos cuando corresponda. No se propone crear otra aplicación nativa por ahora.
+
+Las solicitudes de servicios y las asesorías serán registros propios, no inscripciones disfrazadas. Se relacionarán con `usuarios` y podrán referenciar un curso, una inscripción o un pago cuando sea pertinente. Las notificaciones comenzarán dentro del Admin y por correo para eventos relevantes. Más adelante se podrá habilitar el portal como PWA instalable con push opcional; una app móvil separada se reconsiderará solo si aparece una necesidad que la PWA no cubra.
 
 ## 2. Alcance y método del diagnóstico
 
@@ -151,7 +158,7 @@ Cada tarea tiene ID, archivos previstos (pueden ajustarse tras inspección), pru
 | Hecho | ID / tarea | Archivos previstos | Prueba de aceptación | Riesgo |
 |---|---|---|---|---|
 | [x] | S1-01 Limitar intentos de `administradores/login` reutilizando el limitador existente, sin bloquear usuarios legítimos permanentemente. | `backend/src/routes/administrador.routes.js`, `backend/src/middlewares/admin-login-limit.middleware.js`, `backend/test/admin-login-limit.middleware.test.js` | 30 intentos por IP y 10 por correo normalizado en 15 minutos; claves con HMAC; respuestas genéricas. En producción, usar `CF-Connecting-IP` validada y omitir el bucket IP si falta, evitando agrupar a todos bajo la IP del proxy. | Bajo/medio: el límite por cuenta puede provocar una pausa temporal si se agotan los intentos. |
-| [ ] | S1-02 Eliminar o proteger `/api/db-test`; en producción no revelar nombre de BD ni errores internos. | `backend/src/app.js`, pruebas de API | Sin token/entorno permitido recibe 404/401; una respuesta autorizada no incluye nombre ni conexión. | Medio: herramientas operativas pueden depender del endpoint. |
+| [x] | S1-02 Eliminar `/api/db-test`; conservar un chequeo de salud que no consulte ni revele detalles de BD. | `backend/src/app.js`, `backend/test/db-test-route.test.js` | `/api/db-test` devuelve 404 y no ejecuta consultas; `/api/health` permanece disponible con respuesta mínima sin datos de BD. | Bajo: no se encontró consumidor del endpoint retirado. |
 | [ ] | S1-03 Restringir CORS a orígenes aprobados e introducir cabeceras seguras/CSP en modo gradual. | `backend/src/app.js`, `backend/package.json`, pruebas/config de despliegue | Origen permitido funciona; origen no permitido no lee respuestas; CSP no rompe recursos revisados. | Alto: puede bloquear frontend legítimo o estilos/scripts inline existentes. Requiere D-03. |
 | [ ] | S1-04 Normalizar errores 500 para que solo se registren internamente y se responda mensaje genérico. | Controladores/modelos que devuelven `error.message`, `backend/src/utils/http-error.js`, pruebas | Pruebas confirman que respuestas 500 no contienen SQL, rutas, mensajes del driver ni datos de conexión; 4xx de negocio conservan mensaje útil. | Medio: algunos mensajes actualmente consumidos por UI cambiarán. |
 | [ ] | S1-05 Incorporar versión/revocación individual a sesiones admin y definir estrategia de almacenamiento de sesión. | `backend/database/migrations/018_admin_token_version.sql` (nombre provisional), migrador, modelo/controlador/middleware admin, `frontend/admin*.js`, pruebas | Token previo deja de funcionar tras revocación/cambio; desactivar administrador sigue bloqueando; migración y restauración probadas en BD aislada. | Alto: migración y transición coordinada del login. D-11; solicitar autorización antes de SQL. |
@@ -161,11 +168,11 @@ Cada tarea tiene ID, archivos previstos (pueden ajustarse tras inspección), pru
 | [ ] | S1-09 Corregir copy que promete “tiempo real” y reducir acoplamiento CSS del panel mediante consolidación incremental, sin rediseño funcional. | `frontend/admin.html`, hojas CSS de admin, pruebas visuales/responsive | El copy describe actualización real; panel conserva navegación y apariencia aprobada en desktop/móvil; no se rompen IDs/handlers. | Medio/alto: cascada acumulada; requiere capturas/regresión visual. |
 | [ ] | S1-10 Definir respaldo productivo con destino/frecuencia/retención acordados y ejecutar restauración de ensayo. | `backend/scripts/backup-database.js`, `backend/test/backup.integration.test.js`, documentación y configuración externa aprobada | Copia cifrada verificable, restore en base vacía aislada y registro de resultado; credenciales/claves no van a Git. | Alto: depende de D-05 y permisos de proveedor; nunca probar sobre producción. |
 
-### Fase 2 — Shell separado e Inicio con datos existentes
+### Fase 2 — Reorganización del Admin e Inicio con datos existentes
 
 | Hecho | ID / tarea | Archivos previstos | Prueba de aceptación | Riesgo |
 |---|---|---|---|---|
-| [ ] | S2-01 Diseñar el shell/navegación de Atención educativa dentro de la misma plataforma, conservando los módulos actuales del admin. | `frontend/admin.html`, `admin.js`, `dashboard-sidebar.js/css`, nuevos CSS/JS si hacen falta, boceto aprobado | Acceso admin mantiene enlaces de cursos, pagos, constancias, seguimiento, aula, respaldos y configuración; nueva área no sustituye ni duplica. | Medio: cambios de navegación pueden alterar anclas e historial. |
+| [ ] | S2-01 Reorganizar el shell/navegación del Admin en áreas claras e integrar Atención educativa sin crear un segundo panel. | `frontend/admin.html`, `admin.js`, `dashboard-sidebar.js/css`, nuevos CSS/JS si hacen falta, boceto aprobado | Inicio y navegación permiten acceder a Atención educativa, operación académica y administración; todas las funciones existentes siguen disponibles y autorizadas; navegación responsive sin romper anclas/historial. | Medio: cambios de navegación pueden alterar anclas e historial. |
 | [ ] | S2-02 Crear configuración única de API y migrar una pantalla a la vez desde las 16 URLs embebidas. | Nuevo `frontend/config.js`, páginas/JS consumidores, pruebas | Todas las pantallas conservan el mismo backend por defecto; una sola fuente configurable; no hay URL duplicada en pantallas migradas. | Medio: riesgo de apuntar una pantalla al entorno equivocado. |
 | [ ] | S2-03 Implementar Inicio de Atención con cuatro KPIs, tabla, panel de detalle y Próxima atención; mostrar placeholders honestos para datos aún no disponibles. | Vistas/JS/CSS de Atención, `backend/src/routes`, controller/model nuevo de resumen | Prueba con datos ficticios: conteos correctos, un resumen sin duplicados y estado vacío; inscripciones activas consultan datos existentes. | Medio: agregaciones incorrectas pueden contar pagos/eventos repetidos. |
 
@@ -179,12 +186,13 @@ Cada tarea tiene ID, archivos previstos (pueden ajustarse tras inspección), pru
 | [ ] | S3-04 Integrar documentos privados y la vista “Mis solicitudes”. | `storage.service.js`/`aula-files.service.js` según revisión, rutas y vistas de panel | Pruebas de propietario/admin, MIME/tamaño/nombre, descarga y URL temporal; un cliente no puede leer documentos ajenos. | Alto: exposición de documentos sensibles. |
 | [ ] | S3-05 Revisar migración de pagos para permitir exclusivamente vínculo a inscripción XOR solicitud y tipo de pago. | Migración aditiva, `pago.model.js`, `mercado-pago.model.js`, controladores/rutas, pruebas | CHECK rechaza cero o dos vínculos; pagos actuales y webhook/checkout de inscripciones mantienen conducta; saldo no cuenta pagos pendientes. | Muy alto: pagos y referencias financieras; confirmar migración y compatibilidad antes de ejecutar. |
 
-### Fase 4 — Asesorías, agenda y avisos
+### Fase 4 — Asesorías, agenda y notificaciones
 
 | Hecho | ID / tarea | Archivos previstos | Prueba de aceptación | Riesgo |
 |---|---|---|---|---|
 | [ ] | S4-01 Crear asesorías y operaciones de agenda con estado, duración, modalidad y reglas de solapamiento. | Migración, modelo/controller/routes, UI de agenda, pruebas | Conflictos de horario rechazados en transacción; zona horaria y reprogramación verificadas; solo roles autorizados asignan asesor. | Alto: horario equivocado causa citas perdidas. Requiere D-06/D-08. |
 | [ ] | S4-02 Añadir recordatorios/correos y eventos de vencimiento con reintentos e idempotencia. | `mail.service.js` o proveedor aprobado, servicio de notificaciones, job/config de despliegue, pruebas | Un aviso por evento, reintento seguro, correo sin datos innecesarios; entorno de prueba no envía a usuarios reales. | Alto: proveedor, cuota y ejecución programada externos. Requiere D-04/D-05. |
+| [ ] | S4-03 Añadir bandeja/indicador de notificaciones dentro del Admin, con destinatario, evento, fecha, lectura y enlace a la tarea correspondiente. | Migración si hace falta, modelo/controller/routes, componentes Admin, pruebas | Solo el destinatario autorizado puede consultar/marcar sus avisos; eventos duplicados no generan avisos duplicados; mensajes no exponen información sensible. | Medio/alto: permisos y duplicación; requiere definir preferencias y retención. |
 
 ### Fase 5 — Anticipos/saldos, reportes y exportación
 
@@ -201,6 +209,7 @@ Cada tarea tiene ID, archivos previstos (pueden ajustarse tras inspección), pru
 | [ ] | O6-01 Consulta pública de folio + dato verificador, con respuesta mínima y límite de intentos. | Rutas/servicio/tests/UI pública | No revela datos sensibles ni permite enumeración; rate limit probado. | Alto: privacidad y abuso. |
 | [ ] | O6-02 Roles granulares para asesores y segundo factor para personal. | Esquema/auth/middlewares/UI/pruebas | Matriz permiso-caso probada; recuperación segura y auditoría. | Alto: impacto en todas las sesiones admin. |
 | [ ] | O6-03 CI con Jest, recibos PDF e invitaciones de calendario `.ics`. | Configuración CI, pruebas y servicios de documentos | Pipeline bloquea cambios con fallos; PDFs/ICS válidos sin datos de prueba reales. | Medio. |
+| [ ] | O6-04 Convertir el portal en PWA instalable y evaluar Web Push opcional; no crear app nativa salvo necesidad confirmada. | Frontend del portal, manifest/service worker, backend para suscripciones/envío, configuración de claves, pruebas por navegador | Instalación y permisos explícitos; alta/baja de suscripciones; notificación de prueba y de evento real; alternativas por correo/bandeja cuando push no esté disponible o se rechace. | Medio/alto: compatibilidad por navegador, permisos del usuario y custodia de claves push. |
 
 ## 6. Registro de progreso
 
@@ -208,8 +217,10 @@ Fase 1 está en curso. Solo se implementó S1-01, aprobada por el usuario; no se
 
 | Fecha | Tarea | Commit | Pruebas / resultado |
 |---|---|---|---|
-| 2026-11-25 | Auditoría inicial y creación de este plan | — | Revisión estática del repositorio; sin cambios de aplicación ni migraciones. Pendiente revisión/aprobación del usuario. |
+| 2026-11-25 | Auditoría inicial y creación de este plan | — | Revisión estática del repositorio; sin cambios de aplicación ni migraciones. La dirección de producto se confirmó el 2026-11-30. |
 | 2026-11-25 | S1-01 Límite de intentos en login administrador | `feat: throttle admin login` | Middleware añadido a `POST /administradores/login`: 30 por IP y 10 por correo en 15 min, usando claves HMAC y respuestas genéricas. 6 pruebas específicas pasan y `node --check` pasa. La suite completa conserva 6 fallos en `test/inscripcion-frontend.test.js`, ajenos a esta tarea; 21 suites pasan y 7 están omitidas. Sin migraciones. |
+| 2026-11-30 | Decisión de producto: Admin como centro de operación integrado | Aprobada (sin cambios de código) | Confirmado: reorganizar Admin por áreas, integrar Atención educativa en el mismo panel/API y conservar sus módulos actuales. Notificaciones primero dentro del sistema/correo; PWA con push opcional posterior. No se inicia una app independiente. |
+| 2026-11-30 | S1-02 Retirar `/api/db-test` público | `fix: remove public database test endpoint` | Ruta eliminada; prueba HTTP confirma 404, que no se consulta la BD y que `/api/health` sigue funcional. 2 pruebas específicas pasan y `node --check` pasa. La suite completa conserva los mismos 6 fallos de `test/inscripcion-frontend.test.js`; 22 suites pasan y 7 están omitidas. Sin migraciones. |
 
 ## 7. Criterios de cierre por tarea
 
