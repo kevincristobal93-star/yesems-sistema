@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { createCorsOptions } = require('./config/cors-options');
+const securityHeaders = require('./middlewares/security-headers.middleware');
 const cursoRoutes = require('./routes/curso.routes');
 const categoriaRoutes = require('./routes/categoria.routes');
 const usuarioRoutes = require('./routes/usuario.routes');
@@ -13,6 +14,7 @@ const seguimientoRoutes = require('./routes/seguimiento.routes');
 
 const app = express();
 
+app.use(securityHeaders);
 app.use(cors(createCorsOptions()));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
