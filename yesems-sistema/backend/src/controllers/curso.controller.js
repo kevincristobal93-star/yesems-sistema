@@ -1,4 +1,5 @@
 const cursoModel = require('../models/curso.model');
+const { sendInternalError } = require('../utils/http-error');
 
 // GET /api/cursos
 const listarCursos = async (req, res) => {
@@ -6,8 +7,7 @@ const listarCursos = async (req, res) => {
     const cursos = await cursoModel.obtenerCursos();
     res.json({ ok: true, cursos });
   } catch (error) {
-    console.error('Error al listar cursos:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar cursos');
   }
 };
 
@@ -21,8 +21,7 @@ const obtenerCurso = async (req, res) => {
     }
     res.json({ ok: true, curso });
   } catch (error) {
-    console.error('Error al obtener curso:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener curso');
   }
 };
 
@@ -39,8 +38,7 @@ const listarDisponibilidadesPublicas = async (req, res) => {
     const disponibilidades = horarios.map(({ enlace, ...horario }) => horario);
     res.json({ ok: true, disponibilidades });
   } catch (error) {
-    console.error('Error al listar disponibilidades públicas:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar disponibilidades públicas');
   }
 };
 
@@ -62,8 +60,7 @@ const crearCurso = async (req, res) => {
     });
     res.status(201).json({ ok: true, curso: nuevoCurso });
   } catch (error) {
-    console.error('Error al crear curso:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al crear curso');
   }
 };
 
@@ -87,8 +84,7 @@ const actualizarCurso = async (req, res) => {
     });
     res.json({ ok: true, curso: cursoActualizado });
   } catch (error) {
-    console.error('Error al actualizar curso:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al actualizar curso');
   }
 };
 
@@ -104,8 +100,7 @@ const eliminarCurso = async (req, res) => {
     const cursoDesactivado = await cursoModel.eliminarCurso(id);
     res.json({ ok: true, mensaje: 'Curso desactivado', curso: cursoDesactivado });
   } catch (error) {
-    console.error('Error al desactivar curso:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al desactivar curso');
   }
 };
 

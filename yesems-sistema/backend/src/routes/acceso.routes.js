@@ -2,12 +2,18 @@ const router = require('express').Router();
 const access = require('../services/acceso.service');
 const passwords = require('../services/password.service');
 const auth = require('../middlewares/auth.middleware');
+const { sendInternalError } = require('../utils/http-error');
 const wrap = (fn) => async (req,res) => {
   res.set('Cache-Control','no-store');
   try { await fn(req,res); }
   catch(error) {
     const status = error.statusCode || (error.code === '23505' ? 409 : 500);
-    if (status === 500) console.error('Error de acceso:', error.code || error.name);
+    if (status >= 500) {
+      const extra = typeof error.mailReference === 'string' && /^[a-f0-9-]{36}$/.test(error.mailReference)
+        ? { referencia: error.mailReference }
+        : {};
+      return sendInternalError(res, error, 'Error de acceso', 'mensaje', extra, status);
+    }
     res.status(status).json({ok:false,mensaje: error.statusCode ? error.message : status===409 ? 'La cuenta ya existe. Inicia sesión para continuar.' : 'No fue posible completar el acceso.',
       ...(typeof error.mailReference === 'string' && /^[a-f0-9-]{36}$/.test(error.mailReference) ? { referencia: error.mailReference } : {})});
   }

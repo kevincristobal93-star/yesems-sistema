@@ -1,12 +1,12 @@
 const modalidadModel = require('../models/modalidad.model');
+const { sendInternalError } = require('../utils/http-error');
 
 const listarModalidades = async (req, res) => {
   try {
     const modalidades = await modalidadModel.obtenerModalidades();
     res.json({ ok: true, modalidades });
   } catch (error) {
-    console.error('Error al listar modalidades:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar modalidades');
   }
 };
 
@@ -19,8 +19,7 @@ const obtenerModalidad = async (req, res) => {
     }
     res.json({ ok: true, modalidad });
   } catch (error) {
-    console.error('Error al obtener modalidad:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener modalidad');
   }
 };
 
@@ -33,8 +32,7 @@ const crearModalidad = async (req, res) => {
     const nueva = await modalidadModel.crearModalidad({ nombre, descripcion });
     res.status(201).json({ ok: true, modalidad: nueva });
   } catch (error) {
-    console.error('Error al crear modalidad:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al crear modalidad');
   }
 };
 
@@ -49,8 +47,7 @@ const actualizarModalidad = async (req, res) => {
     const actualizada = await modalidadModel.actualizarModalidad(id, { nombre, descripcion });
     res.json({ ok: true, modalidad: actualizada });
   } catch (error) {
-    console.error('Error al actualizar modalidad:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al actualizar modalidad');
   }
 };
 
@@ -64,8 +61,7 @@ const eliminarModalidad = async (req, res) => {
     const desactivada = await modalidadModel.eliminarModalidad(id);
     res.json({ ok: true, mensaje: 'Modalidad desactivada', modalidad: desactivada });
   } catch (error) {
-    console.error('Error al desactivar modalidad:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al desactivar modalidad');
   }
 };
 

@@ -1,7 +1,7 @@
 const inscripcionModel = require('../models/inscripcion.model');
 const pool = require('../config/db');
 const seguimiento = require('../models/seguimiento.model');
-const { positiveId, sendError } = require('../utils/http-error');
+const { positiveId, sendError, sendInternalError } = require('../utils/http-error');
 
 // POST /api/inscripciones/mia
 // Completa el perfil del cliente y crea su inscripción en una sola transacción.
@@ -84,8 +84,7 @@ const crearInscripcionPropia = async (req, res) => {
 		if (error.code === '23505') {
 			return res.status(409).json({ ok: false, mensaje: 'La CURP ya está registrada en otra cuenta' });
 		}
-		console.error('Error al crear inscripción propia:', error.code || error.name);
-		res.status(500).json({ ok: false, error: error.message });
+        sendInternalError(res, error, 'Error al crear inscripción propia');
 	} finally {
 		client.release();
 	}
@@ -122,8 +121,7 @@ const listarInscripcionesPropias = async (req, res) => {
 		})));
 		res.json({ ok: true, inscripciones });
 	} catch (error) {
-		console.error('Error al listar inscripciones propias:', error);
-		res.status(500).json({ ok: false, error: error.message });
+		sendInternalError(res, error, 'Error al listar inscripciones propias');
 	}
 };
 
@@ -132,8 +130,7 @@ const listarInscripciones = async (req, res) => {
 		const inscripciones = await inscripcionModel.obtenerInscripciones();
 		res.json({ ok: true, inscripciones });
 	} catch (error) {
-		console.error('Error al listar inscripciones:', error);
-		res.status(500).json({ ok: false, error: error.message });
+		sendInternalError(res, error, 'Error al listar inscripciones');
 	}
 };
 
@@ -145,8 +142,7 @@ const obtenerInscripcion = async (req, res) => {
 		}
 		res.json({ ok: true, inscripcion });
 	} catch (error) {
-		console.error('Error al obtener inscripción:', error);
-		res.status(500).json({ ok: false, error: error.message });
+		sendInternalError(res, error, 'Error al obtener inscripción');
 	}
 };
 

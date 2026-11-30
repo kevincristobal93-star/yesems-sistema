@@ -1,4 +1,5 @@
 const horarioModel = require('../models/horario.model');
+const { sendInternalError } = require('../utils/http-error');
 
 const MODALIDADES_VALIDAS = ['en_linea', 'presencial', 'hibrida', 'por_definir'];
 
@@ -33,8 +34,7 @@ const listarHorarios = async (req, res) => {
     const horarios = id_curso ? await horarioModel.obtenerHorariosPorCurso(id_curso) : await horarioModel.obtenerHorarios();
     res.json({ ok: true, horarios });
   } catch (error) {
-    console.error('Error al listar disponibilidades:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar disponibilidades');
   }
 };
 
@@ -44,8 +44,7 @@ const obtenerHorario = async (req, res) => {
     if (!horario) return res.status(404).json({ ok: false, mensaje: 'Disponibilidad no encontrada' });
     res.json({ ok: true, horario });
   } catch (error) {
-    console.error('Error al obtener disponibilidad:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener disponibilidad');
   }
 };
 
@@ -57,10 +56,9 @@ const crearHorario = async (req, res) => {
     const nuevo = await horarioModel.crearHorario(datos);
     res.status(201).json({ ok: true, horario: nuevo });
   } catch (error) {
-    console.error('Error al crear disponibilidad:', error);
     if (error.code === '23503') return res.status(400).json({ ok: false, mensaje: 'El curso seleccionado no existe' });
     if (error.code === '23514') return res.status(400).json({ ok: false, mensaje: 'Revisa que las fechas y horas sean válidas' });
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al crear disponibilidad');
   }
 };
 
@@ -74,9 +72,8 @@ const actualizarHorario = async (req, res) => {
     const actualizado = await horarioModel.actualizarHorario(req.params.id, datos);
     res.json({ ok: true, horario: actualizado });
   } catch (error) {
-    console.error('Error al actualizar disponibilidad:', error);
     if (error.code === '23514') return res.status(400).json({ ok: false, mensaje: 'Revisa que las fechas y horas sean válidas' });
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al actualizar disponibilidad');
   }
 };
 
@@ -87,9 +84,8 @@ const eliminarHorario = async (req, res) => {
     await horarioModel.eliminarHorario(req.params.id);
     res.json({ ok: true, mensaje: 'Disponibilidad eliminada' });
   } catch (error) {
-    console.error('Error al eliminar disponibilidad:', error);
     if (error.code === '23503') return res.status(409).json({ ok: false, mensaje: 'No se puede eliminar porque hay inscripciones asociadas' });
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al eliminar disponibilidad');
   }
 };
 

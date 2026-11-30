@@ -1,12 +1,12 @@
 const categoriaModel = require('../models/categoria.model');
+const { sendInternalError } = require('../utils/http-error');
 
 const listarCategorias = async (req, res) => {
   try {
     const categorias = await categoriaModel.obtenerCategorias();
     res.json({ ok: true, categorias });
   } catch (error) {
-    console.error('Error al listar categorías:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar categorías');
   }
 };
 
@@ -19,8 +19,7 @@ const obtenerCategoria = async (req, res) => {
     }
     res.json({ ok: true, categoria });
   } catch (error) {
-    console.error('Error al obtener categoría:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener categoría');
   }
 };
 
@@ -33,11 +32,10 @@ const crearCategoria = async (req, res) => {
     const nueva = await categoriaModel.crearCategoria({ nombre, descripcion });
     res.status(201).json({ ok: true, categoria: nueva });
   } catch (error) {
-    console.error('Error al crear categoría:', error);
     if (error.code === '23505') {
       return res.status(409).json({ ok: false, mensaje: 'Ya existe una categoría con ese nombre' });
     }
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al crear categoría');
   }
 };
 
@@ -52,8 +50,7 @@ const actualizarCategoria = async (req, res) => {
     const actualizada = await categoriaModel.actualizarCategoria(id, { nombre, descripcion });
     res.json({ ok: true, categoria: actualizada });
   } catch (error) {
-    console.error('Error al actualizar categoría:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al actualizar categoría');
   }
 };
 
@@ -67,8 +64,7 @@ const eliminarCategoria = async (req, res) => {
     const desactivada = await categoriaModel.eliminarCategoria(id);
     res.json({ ok: true, mensaje: 'Categoría desactivada', categoria: desactivada });
   } catch (error) {
-    console.error('Error al desactivar categoría:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al desactivar categoría');
   }
 };
 

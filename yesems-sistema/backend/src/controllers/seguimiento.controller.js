@@ -1,4 +1,5 @@
 const model = require('../models/seguimiento.model');
+const { sendInternalError } = require('../utils/http-error');
 
 const TIPOS = ['sesion', 'actividad'];
 const MODALIDADES = ['presencial', 'en_linea', 'hibrida', 'por_definir'];
@@ -38,11 +39,10 @@ function handle(action) {
     try {
       await action(req, res);
     } catch (error) {
-      console.error(error);
-      res.status(error.statusCode || 500).json({
-        ok: false,
-        error: error.statusCode ? error.message : 'No fue posible procesar el seguimiento del curso.',
-      });
+      if (error.statusCode && error.statusCode < 500) {
+        return res.status(error.statusCode).json({ ok: false, error: error.message });
+      }
+      sendInternalError(res, error, 'Error al procesar seguimiento del curso');
     }
   };
 }

@@ -3,7 +3,7 @@ const pool = require('../config/db');
 const { guardarArchivoPermanente } = require('../services/storage.service');
 const { descargarComprobante } = require('../services/constancia-download.service');
 const { withEnrollmentLock } = require('../models/seguimiento.model');
-const { positiveId, httpError, sendError } = require('../utils/http-error');
+const { positiveId, httpError, sendError, sendInternalError } = require('../utils/http-error');
 const fs = require('fs/promises');
 const crypto = require('crypto');
 const mercadoPago = require('../services/mercado-pago.service');
@@ -171,8 +171,7 @@ const listarPagos = async (req, res) => {
       : await pagoModel.obtenerPagos();
     res.json({ ok: true, pagos });
   } catch (error) {
-    console.error('Error al listar pagos:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar pagos');
   }
 };
 
@@ -185,8 +184,7 @@ const obtenerPago = async (req, res) => {
     }
     res.json({ ok: true, pago });
   } catch (error) {
-    console.error('Error al obtener pago:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener pago');
   }
 };
 
@@ -207,7 +205,6 @@ const crearPago = async (req, res) => {
     const nuevo = await pagoModel.crearPago({ id_inscripcion, monto, metodo_pago, referencia, estado });
     res.status(201).json({ ok: true, pago: nuevo });
   } catch (error) {
-    console.error('Error al crear pago:', error);
     if (error.statusCode) return sendError(res, error);
     if (error.code === '23503') {
       return res.status(400).json({ ok: false, mensaje: 'id_inscripcion no existe' });
@@ -215,7 +212,7 @@ const crearPago = async (req, res) => {
     if (error.code === '23514') {
       return res.status(400).json({ ok: false, mensaje: 'monto debe ser mayor a 0' });
     }
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al crear pago');
   }
 };
 
@@ -273,8 +270,7 @@ const resumenPorInscripcion = async (req, res) => {
     }
     res.json({ ok: true, resumen });
   } catch (error) {
-    console.error('Error al obtener resumen de pago:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener resumen de pago');
   }
 };
 

@@ -2,7 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { descargarComprobante } = require('../services/constancia-download.service');
 const adminModel = require('../models/administrador.model');
-const { sendError, positiveId } = require('../utils/http-error');
+const { sendError, sendInternalError, positiveId } = require('../utils/http-error');
 
 const SALT_ROUNDS = 10;
 
@@ -11,8 +11,7 @@ const listarPagosPendientes = async (req, res) => {
     const resultado = await adminModel.obtenerPagosPendientes();
     res.json({ ok: true, pagos: resultado });
   } catch (error) {
-    console.error('Error al listar pagos pendientes:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar pagos pendientes');
   }
 };
 
@@ -59,8 +58,7 @@ const obtenerResumen = async (req, res) => {
     const resultado = await adminModel.obtenerResumenPanel();
     res.json({ ok: true, ...resultado });
   } catch (error) {
-    console.error('Error al obtener resumen administrativo:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener resumen administrativo');
   }
 };
 
@@ -69,8 +67,7 @@ const obtenerReportes = async (req, res) => {
     const reportes = await adminModel.obtenerReportesIniciales();
     res.json({ ok: true, reportes });
   } catch (error) {
-    console.error('Error al obtener reportes:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener reportes');
   }
 };
 
@@ -79,8 +76,7 @@ const listarAdministradores = async (req, res) => {
     const administradores = await adminModel.obtenerAdministradores();
     res.json({ ok: true, administradores });
   } catch (error) {
-    console.error('Error al listar administradores:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar administradores');
   }
 };
 
@@ -101,11 +97,10 @@ const registrarAdmin = async (req, res) => {
 
     res.status(201).json({ ok: true, administrador: nuevoAdmin });
   } catch (error) {
-    console.error('Error al registrar administrador:', error);
     if (error.code === '23505') {
       return res.status(409).json({ ok: false, mensaje: 'Ya existe un administrador con ese email' });
     }
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al registrar administrador');
   }
 };
 
@@ -145,8 +140,7 @@ const login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error al iniciar sesión:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al iniciar sesión de administrador');
   }
 };
 
@@ -181,8 +175,7 @@ const desactivarAdmin = async (req, res) => {
     const desactivado = await adminModel.desactivarAdmin(id);
     res.json({ ok: true, mensaje: 'Administrador desactivado', administrador: desactivado });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al desactivar administrador');
   }
 };
 

@@ -4,6 +4,7 @@ const usuarioController = require('../controllers/usuario.controller');
 const verificarToken = require('../middlewares/auth.middleware');
 const verificarAdministrador = require('../middlewares/admin.middleware');
 const multer = require('multer');
+const { sendInternalError } = require('../utils/http-error');
 const subirFoto = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 0, parts: 1 } }).single('foto');
 router.param('id', require('../utils/http-error').validateIdParam);
 
@@ -16,7 +17,10 @@ router.post('/login', async (req,res,next) => {
     await access.limit('password:' + access.digest(req.ip), 30, 900);
     next();
   } catch(error) {
-    res.status(error.statusCode || 503).json({ok:false,mensaje:error.statusCode ? error.message : 'No fue posible iniciar sesión. Intenta más tarde.'});
+    if (error.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({ ok: false, mensaje: error.message });
+    }
+    sendInternalError(res, error, 'Error al verificar límite de inicio de sesión', 'mensaje', {}, error.statusCode || 503);
   }
 }, usuarioController.login);
 

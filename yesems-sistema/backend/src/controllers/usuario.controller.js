@@ -1,14 +1,14 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const usuarioModel = require('../models/usuario.model');
+const { sendInternalError } = require('../utils/http-error');
 
 const listarUsuarios = async (req, res) => {
   try {
     const usuarios = await usuarioModel.obtenerUsuarios();
     res.json({ ok: true, usuarios });
   } catch (error) {
-    console.error('Error al listar usuarios:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al listar usuarios');
   }
 };
 
@@ -21,8 +21,7 @@ const obtenerUsuario = async (req, res) => {
     }
     res.json({ ok: true, usuario });
   } catch (error) {
-    console.error('Error al obtener usuario:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener usuario');
   }
 };
 
@@ -40,11 +39,10 @@ const registrarCliente = async (req, res) => {
     const nuevo = await usuarioModel.registrarCliente({ nombre, apellido, email, password });
     res.status(201).json({ ok: true, usuario: nuevo });
   } catch (error) {
-    console.error('Error al registrar cliente:', error);
     if (error.code === '23505') {
       return res.status(409).json({ ok: false, mensaje: 'Ya existe un usuario con ese email' });
     }
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al registrar cliente');
   }
 };
 
@@ -84,8 +82,7 @@ const login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error al iniciar sesión:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al iniciar sesión de usuario');
   }
 };
 
@@ -107,10 +104,9 @@ const ascenderAAlumno = async (req, res) => {
     const actualizado = await usuarioModel.ascenderAAlumno(id, { telefono, fecha_nacimiento, curp });
     res.json({ ok: true, usuario: actualizado });
   } catch (error) {
-    console.error('Error al ascender a alumno:', error.code || error.name);
-    if (error.statusCode) return res.status(error.statusCode).json({ok:false,mensaje:error.message});
+    if (error.statusCode && error.statusCode < 500) return res.status(error.statusCode).json({ok:false,mensaje:error.message});
     if (error.code === '23505') return res.status(409).json({ok:false,mensaje:'La CURP o el folio ya están registrados en otra cuenta.'});
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al completar perfil de alumno');
   }
 };
 
@@ -120,8 +116,7 @@ const obtenerPerfilPropio = async (req, res) => {
     if (!usuario || !usuario.activo) return res.status(404).json({ ok: false, mensaje: 'Cuenta no encontrada' });
     res.json({ ok: true, usuario });
   } catch (error) {
-    console.error('Error al obtener perfil propio:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al obtener perfil propio');
   }
 };
 
@@ -132,10 +127,9 @@ const actualizarPerfilPropio = async (req, res) => {
     if (!usuario) return res.status(404).json({ ok: false, mensaje: 'Cuenta no encontrada' });
     res.json({ ok: true, usuario });
   } catch (error) {
-    if (error.statusCode) return res.status(error.statusCode).json({ ok:false, mensaje:error.message });
+    if (error.statusCode && error.statusCode < 500) return res.status(error.statusCode).json({ ok:false, mensaje:error.message });
     if (error.code === '23505') return res.status(409).json({ ok:false, mensaje:'La CURP ya está registrada en otra cuenta.' });
-    console.error('Error al actualizar perfil propio:', error.code || error.name);
-    res.status(500).json({ ok: false, mensaje: 'No se pudo guardar tu ficha. Intenta nuevamente.' });
+    sendInternalError(res, error, 'Error al actualizar perfil propio', 'mensaje');
   }
 };
 
@@ -155,8 +149,7 @@ const guardarFotoPropia = async (req, res) => {
     if (!guardada) return res.status(404).json({ ok: false, mensaje: 'Cuenta no encontrada' });
     res.json({ ok: true, actualizado_at: guardada.actualizado_at });
   } catch (error) {
-    console.error('Error al guardar foto de perfil:', error.code || error.name);
-    res.status(500).json({ ok: false, mensaje: 'No se pudo guardar la foto. Intenta nuevamente.' });
+    sendInternalError(res, error, 'Error al guardar foto de perfil', 'mensaje');
   }
 };
 
@@ -167,8 +160,7 @@ const obtenerFotoPropia = async (req, res) => {
     res.set({ 'Content-Type': foto.mime_type, 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff' });
     res.send(foto.contenido);
   } catch (error) {
-    console.error('Error al consultar foto de perfil:', error.code || error.name);
-    res.status(500).json({ ok: false, mensaje: 'No se pudo consultar la foto.' });
+    sendInternalError(res, error, 'Error al consultar foto de perfil', 'mensaje');
   }
 };
 
@@ -177,8 +169,7 @@ const eliminarFotoPropia = async (req, res) => {
     await usuarioModel.eliminarFotoPropia(req.admin.id_usuario);
     res.json({ ok: true });
   } catch (error) {
-    console.error('Error al eliminar foto de perfil:', error.code || error.name);
-    res.status(500).json({ ok: false, mensaje: 'No se pudo quitar la foto.' });
+    sendInternalError(res, error, 'Error al eliminar foto de perfil', 'mensaje');
   }
 };
 
@@ -195,10 +186,9 @@ const actualizarUsuario = async (req, res) => {
     const actualizado = await usuarioModel.actualizarUsuario(id, { nombre, apellido, telefono, fecha_nacimiento, curp, folio });
     res.json({ ok: true, usuario: actualizado });
   } catch (error) {
-    console.error('Error al actualizar usuario:', error.code || error.name);
-    if (error.statusCode) return res.status(error.statusCode).json({ok:false,mensaje:error.message});
+    if (error.statusCode && error.statusCode < 500) return res.status(error.statusCode).json({ok:false,mensaje:error.message});
     if (error.code === '23505') return res.status(409).json({ok:false,mensaje:'La CURP o el folio ya están registrados en otra cuenta.'});
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al actualizar usuario');
   }
 };
 
@@ -212,8 +202,7 @@ const eliminarUsuario = async (req, res) => {
     const desactivado = await usuarioModel.desactivarUsuario(id);
     res.json({ ok: true, mensaje: 'Usuario desactivado', usuario: desactivado });
   } catch (error) {
-    console.error('Error al desactivar usuario:', error);
-    res.status(500).json({ ok: false, error: error.message });
+    sendInternalError(res, error, 'Error al desactivar usuario');
   }
 };
 
