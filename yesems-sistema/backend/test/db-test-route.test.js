@@ -34,4 +34,32 @@ describe('endpoint de diagnóstico de base de datos', () => {
     expect(await response.json()).toEqual({ ok: true, mensaje: 'API YES EMS funcionando' });
     expect(pool.query).not.toHaveBeenCalled();
   });
+
+  test('CORS permite el frontend publicado y no autoriza otros orígenes', async () => {
+    const allowed = await fetch(`${origin}/api/health`, {
+      headers: { Origin: 'https://yesems-web.onrender.com' },
+    });
+    const denied = await fetch(`${origin}/api/health`, {
+      headers: { Origin: 'https://sitio-no-autorizado.example' },
+    });
+
+    expect(allowed.headers.get('access-control-allow-origin')).toBe('https://yesems-web.onrender.com');
+    expect(denied.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
+  test('la preflight permite Authorization y Content-Type desde el frontend autorizado', async () => {
+    const response = await fetch(`${origin}/api/health`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://yesems-web.onrender.com',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'authorization,content-type',
+      },
+    });
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('access-control-allow-origin')).toBe('https://yesems-web.onrender.com');
+    expect(response.headers.get('access-control-allow-headers')).toContain('Authorization');
+    expect(response.headers.get('access-control-allow-headers')).toContain('Content-Type');
+  });
 });
