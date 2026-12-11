@@ -1,0 +1,200 @@
+/* Rediseño moderno del panel administrativo. Se carga al final y solo aplica con body.admin-modern,
+   así el panel del docente (que comparte dashboard-sidebar.css) no cambia. */
+
+.admin-modern {
+  --am-bg: #eef3f7;
+  --am-card: rgba(255, 255, 255, .86);
+  --am-border: rgba(13, 61, 89, .09);
+  --am-radius: 20px;
+  --am-radius-sm: 12px;
+  --am-shadow: 0 1px 2px rgb(13 61 89 / 5%), 0 8px 28px -10px rgb(13 61 89 / 16%);
+  --am-shadow-hover: 0 2px 4px rgb(13 61 89 / 6%), 0 22px 44px -16px rgb(13 61 89 / 28%);
+  --am-gold-grad: linear-gradient(135deg, #ffd67a, #f5b942 55%, #e59d1c);
+  --am-blue-grad: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59);
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgb(36 149 167 / 14%), transparent 60%),
+    radial-gradient(700px 420px at 20% 110%, rgb(245 185 66 / 10%), transparent 60%),
+    var(--am-bg);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+/* ---------- Barra lateral */
+.admin-modern.sidebar-layout #admin-menu {
+  background:
+    radial-gradient(420px 300px at 0% 0%, rgb(36 149 167 / 28%), transparent 70%),
+    radial-gradient(360px 260px at 100% 100%, rgb(245 185 66 / 12%), transparent 70%),
+    linear-gradient(180deg, #05223a, #041726);
+  border-right: 1px solid rgb(255 255 255 / 6%);
+}
+.admin-modern .sidebar-brand { padding: 6px 8px 18px; border-bottom: 1px solid rgb(255 255 255 / 8%); }
+.admin-modern.sidebar-layout .sidebar-group { margin: 22px 12px 8px; color: #7f9cb0; font-size: .62rem; letter-spacing: .16em; }
+.admin-modern.sidebar-layout #admin-menu nav a {
+  position: relative; min-height: 44px; padding: 10px 12px; border-radius: var(--am-radius-sm);
+  color: #b8cad7; font-weight: 600;
+}
+.admin-modern.sidebar-layout #admin-menu nav a svg { fill: currentColor; opacity: .85; }
+.admin-modern.sidebar-layout #admin-menu nav a:hover { background: rgb(255 255 255 / 6%); color: #fff; }
+.admin-modern.sidebar-layout #admin-menu nav a.active {
+  color: #fff; background: linear-gradient(90deg, rgb(245 185 66 / 22%), rgb(245 185 66 / 4%));
+  box-shadow: inset 0 0 0 1px rgb(245 185 66 / 28%);
+}
+.admin-modern.sidebar-layout #admin-menu nav a.active::before {
+  content: ''; position: absolute; left: -16px; top: 10px; bottom: 10px; width: 4px;
+  border-radius: 0 4px 4px 0; background: var(--am-gold-grad); box-shadow: 0 0 14px rgb(245 185 66 / 70%);
+}
+.admin-modern.sidebar-layout #admin-menu nav a.active svg { color: var(--gold); opacity: 1; }
+.admin-modern .drawer-logout {
+  padding: 12px 14px !important; border: 1px solid rgb(255 255 255 / 10%) !important; border-radius: var(--am-radius-sm);
+  color: #d7e3e9; background: rgb(255 255 255 / 4%) !important; text-align: center;
+}
+.admin-modern .drawer-logout:hover { background: rgb(255 255 255 / 9%) !important; color: #fff; }
+
+/* ---------- Barra superior translúcida */
+.admin-modern .admin-topbar {
+  background: rgb(238 243 247 / 72%);
+  border-bottom: 1px solid var(--am-border);
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+}
+.admin-modern .topbar-quick-link, .admin-modern .topbar-quick-button { border-radius: 10px; min-height: 40px; }
+.admin-modern .topbar-quick-link { background: rgb(255 255 255 / 80%); border-color: var(--am-border); }
+.admin-modern .topbar-quick-button { background: var(--am-blue-grad); box-shadow: 0 6px 16px -6px rgb(23 107 135 / 60%); }
+.admin-modern .topbar-quick-button:hover { background: var(--am-blue-grad); filter: brightness(1.08); }
+.admin-modern .system-context { border-radius: var(--radius-pill); background: rgb(255 255 255 / 80%); border: 1px solid var(--am-border); }
+
+.admin-modern .dashboard-view-title { font-weight: 800; letter-spacing: -.02em; color: var(--navy-deep); }
+
+/* ---------- Encabezado con escena 3D */
+.admin-modern .admin-hero {
+  position: relative; min-height: 300px; padding: 40px 44px; overflow: hidden; isolation: isolate;
+  border-radius: 28px; align-items: flex-end;
+  background:
+    radial-gradient(520px 340px at 78% 40%, rgb(36 149 167 / 55%), transparent 70%),
+    radial-gradient(380px 260px at 95% 100%, rgb(245 185 66 / 22%), transparent 70%),
+    linear-gradient(120deg, #041a2c 0%, #06243a 40%, #0d3d59 100%);
+  box-shadow: 0 30px 60px -30px rgb(6 36 58 / 70%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+.admin-modern .admin-hero::after {
+  display: block !important; content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 70% 50%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 50%, #000 10%, transparent 70%);
+  width: auto; height: auto; border-radius: 0; border: 0; animation: none;
+}
+.admin-hero-3d {
+  position: absolute; z-index: 0; top: 0; right: 0; width: 62%; height: 100%;
+  opacity: 0; transition: opacity 1.2s var(--ease); pointer-events: none;
+}
+.admin-hero-3d.is-ready { opacity: 1; }
+.admin-modern .admin-hero > :not(canvas) { position: relative; z-index: 1; }
+.admin-modern .admin-hero-copy { max-width: 520px; }
+.admin-modern .admin-hero .eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; margin-bottom: 14px;
+  border: 1px solid rgb(245 185 66 / 35%); border-radius: var(--radius-pill);
+  background: rgb(245 185 66 / 10%); color: #ffd67a; letter-spacing: .14em;
+}
+.admin-modern .admin-hero h1 {
+  font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -.03em; line-height: 1.05;
+  background: linear-gradient(90deg, #fff 30%, #bfe6ee); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.admin-modern .admin-hero h1 #admin-name { background: var(--am-gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.admin-modern .admin-hero p:not(.eyebrow) { color: #b7d0dc; font-size: 1rem; }
+.admin-modern .admin-hero { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 22px; }
+.admin-modern .admin-hero .hero-status {
+  flex-direction: row !important; align-items: center !important; gap: 14px !important;
+  padding: 8px 8px 8px 16px !important; border: 1px solid rgb(255 255 255 / 12%) !important; border-radius: 16px;
+  background: rgb(4 26 44 / 45%) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.admin-modern .admin-hero .hero-status button { border-radius: 10px; }
+
+/* ---------- Indicadores */
+.admin-modern .metrics { gap: 18px; }
+.admin-modern .metrics .metric-card {
+  padding: 22px; border: 1px solid var(--am-border); border-radius: var(--am-radius);
+  background: var(--am-card); backdrop-filter: blur(10px); box-shadow: var(--am-shadow);
+}
+.admin-modern .metrics .metric-card:hover { box-shadow: var(--am-shadow-hover); border-color: rgb(23 107 135 / 20%); }
+.admin-modern .metric-icon {
+  width: 48px; height: 48px; border-radius: 14px; color: #fff !important;
+  box-shadow: 0 10px 20px -8px currentColor, inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.admin-modern .metric-icon svg { color: #fff; }
+.admin-modern .courses .metric-icon { background: var(--am-blue-grad); color: #176b87 !important; }
+.admin-modern .students .metric-icon { background: linear-gradient(135deg, #8b7cf0, #5b4bc4); color: #5b4bc4 !important; }
+.admin-modern .payments .metric-icon { background: var(--am-gold-grad); color: #c98410 !important; }
+.admin-modern .certificates .metric-icon { background: linear-gradient(135deg, #3ccf8e, #16805d); color: #16805d !important; }
+.admin-modern .metric-icon svg { fill: #fff; }
+.admin-modern .metrics span { color: var(--muted); font-weight: 600; }
+.admin-modern .metrics strong { font: 800 2rem/1.1 Montserrat, sans-serif; letter-spacing: -.03em; color: var(--navy-deep); }
+
+/* ---------- Tarjetas y secciones */
+.admin-modern .admin-inbox,
+.admin-modern .reports-section,
+.admin-modern .data-section,
+.admin-modern .admin-aula-priority {
+  border: 1px solid var(--am-border) !important; border-radius: var(--am-radius) !important;
+  background: var(--am-card) !important; box-shadow: var(--am-shadow) !important;
+  backdrop-filter: blur(10px);
+}
+.admin-modern .reports-section:hover, .admin-modern .data-section:hover { box-shadow: var(--am-shadow-hover) !important; }
+.admin-modern .admin-inbox-item { border-radius: 14px; border-color: var(--am-border); background: #fff; transition: transform var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease); }
+.admin-modern .admin-inbox-item:hover { transform: translateX(3px); box-shadow: var(--am-shadow); }
+.admin-modern .admin-inbox-item.is-urgent { background: linear-gradient(90deg, #fff5f3, #fff); }
+.admin-modern .admin-inbox-icon { border-radius: 12px; }
+.admin-modern .admin-inbox-action { border-radius: 10px; }
+.admin-modern .is-urgent .admin-inbox-action { background: linear-gradient(135deg, #d33a2c, #b42318); box-shadow: 0 8px 18px -8px rgb(180 35 24 / 70%); }
+
+/* Reportes */
+.admin-modern .report-summary article { border-radius: 18px; border: 1px solid var(--am-border); }
+.admin-modern .report-kpi-income { background: var(--am-blue-grad) !important; box-shadow: 0 18px 36px -18px rgb(13 61 89 / 70%); }
+.admin-modern .report-summary article strong { letter-spacing: -.03em; }
+.admin-modern .chart-card { border-radius: 18px !important; border: 1px solid var(--am-border) !important; background: #fff !important; }
+.admin-modern .bar-track { height: 10px; border-radius: 99px; background: #e9f0f5; }
+.admin-modern .bar-fill { border-radius: 99px; background: linear-gradient(90deg, #2495a7, #176b87); box-shadow: 0 4px 10px -4px rgb(23 107 135 / 60%); }
+.admin-modern .trend-bar { border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #ffd67a, #f5b942) !important; box-shadow: 0 8px 16px -8px rgb(229 157 28 / 70%); }
+.admin-modern .report-chip { border-radius: var(--radius-pill); }
+
+/* Tablas */
+.admin-modern .table-wrap { border: 1px solid var(--am-border); border-radius: 16px; background: #fff; }
+.admin-modern .table-wrap table { border-collapse: separate; border-spacing: 0; }
+.admin-modern .table-wrap th {
+  padding: 14px 12px; background: #f6f9fb; color: #5b6b82; border-radius: 0 !important;
+  font: 700 .7rem Montserrat, sans-serif; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--am-border);
+}
+.admin-modern .table-wrap td { border-bottom: 1px solid #eef3f6; }
+.admin-modern .table-wrap tbody tr:last-child td { border-bottom: 0; }
+.admin-modern .table-wrap tbody tr:hover { background: #f5fafc; transform: none; }
+
+/* Botones */
+.admin-modern .primary-action {
+  border: 0; border-radius: 12px; background: var(--am-blue-grad); color: #fff;
+  box-shadow: 0 10px 20px -10px rgb(23 107 135 / 70%);
+}
+.admin-modern .primary-action:hover { filter: brightness(1.08); }
+.admin-modern .secondary-action { border-radius: 12px; }
+.admin-modern .table-action { border-radius: 10px; }
+.admin-modern .badge { border-radius: var(--radius-pill); }
+
+/* Diálogos */
+.admin-modern .course-dialog { border: 0; border-radius: 24px; box-shadow: 0 40px 80px -20px rgb(4 23 38 / 55%); }
+.admin-modern .course-dialog::backdrop { background: rgb(4 23 38 / 55%); backdrop-filter: blur(6px); }
+.admin-modern .course-dialog :is(input, select, textarea) { border-radius: 10px; }
+
+.admin-modern .admin-footer { border-top: 1px solid var(--am-border); background: transparent; }
+
+/* ---------- Adaptación */
+@media (max-width: 900px) {
+  .admin-modern .admin-hero { min-height: 0; padding: 230px 28px 28px; }
+  .admin-hero-3d { top: 8px; width: 100%; height: 220px; }
+  .admin-modern .admin-hero .hero-status { flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .admin-modern .admin-hero { padding: 210px 22px 22px; border-radius: 22px; }
+  .admin-hero-3d { height: 200px; }
+  .admin-modern .metrics .metric-card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-hero-3d { transition: none; }
+}
