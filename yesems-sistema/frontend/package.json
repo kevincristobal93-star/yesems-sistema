@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build": "vite build",
     "lint": "oxlint",
     "build:3d": "vite build --config vite.3d.config.js"
   },
