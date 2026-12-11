@@ -30,27 +30,28 @@
   summary.setAttribute('role', 'status');
   const list = node('div', 'admin-aula-priority-list');
   const workflow = node('div', 'admin-aula-priority-workflow');
-  workflow.append(node('span', '', '1. Crear módulo'), node('span', '', '2. Agregar materiales'), node('span', '', '3. Publicar'));
+    workflow.append(node('span', '', '1. Crear módulos'), node('span', '', '2. Agregar recursos'), node('span', '', '3. Publicar'), node('span', '', '4. Preparar examen final'));
   section.append(heading, summary, list, workflow);
   document.querySelector('.admin-hero').after(section);
 
   function priority(course) {
-    if (!course.activo) return 4;
+    if (!course.activo) return 5;
     if (!Number(course.modulos)) return 0;
     if (!Number(course.publicados)) return 1;
     if (!Number(course.materiales_publicados)) return 2;
+    if (!course.examen_publicado) return 4;
     return 3;
   }
 
   function card(course) {
     const item = node('article', 'admin-aula-priority-card');
     const status = priority(course);
-    const label = ['Crear primer módulo', 'Publicación pendiente', 'Agregar materiales', 'Con contenido publicado', 'Curso desactivado'][status];
-    const badge = node('span', `badge badge--${status === 3 ? 'success' : status === 4 ? 'danger' : 'warning'} admin-aula-priority-badge status-${status}`, label);
+    const label = ['Crear primer módulo', 'Publicación pendiente', 'Agregar materiales', 'Módulos y examen publicados', 'Preparar examen final', 'Curso desactivado'][status];
+    const badge = node('span', `badge badge--${status === 3 ? 'success' : status === 5 ? 'danger' : 'warning'} admin-aula-priority-badge status-${status}`, label);
     const name = node('h3', '', course.nombre || 'Curso sin nombre');
     const counts = node('p', 'admin-aula-priority-counts',
       `${course.modulos || 0} módulos · ${course.publicados || 0} publicados · ${course.documentos || 0} documentos · ${course.videos || 0} videos`);
-    const action = node('a', 'admin-aula-priority-action', status === 3 || status === 4 ? 'Revisar aula →' : 'Preparar aula →');
+    const action = node('a', 'admin-aula-priority-action', status === 3 || status === 5 ? 'Revisar aula →' : status === 4 ? 'Crear examen →' : 'Preparar aula →');
     action.href = `./admin-aula.html?curso=${encodeURIComponent(course.id_curso)}`;
     item.append(badge, name, counts, action);
     return item;

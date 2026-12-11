@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Propuesta renovada para el curso del docente en YES EMS</title>
+  <desc id="desc">Boceto de una experiencia de aprendizaje con identidad azul y amarilla, progreso visible, módulos secuenciales, material PDF y video de apoyo enlazado a YouTube. Datos ilustrativos.</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102d5b"/><stop offset=".62" stop-color="#175da7"/><stop offset="1" stop-color="#168b9a"/></linearGradient>
+    <linearGradient id="video" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b58"/><stop offset=".56" stop-color="#1768b5"/><stop offset="1" stop-color="#14a3ad"/></linearGradient>
+    <linearGradient id="progress" x1="0" x2="1"><stop stop-color="#ffc72c"/><stop offset="1" stop-color="#ffe277"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#18365e" flood-opacity=".12"/></filter>
+    <style>
+      text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#172943}.muted{fill:#667991}.white{fill:#fff}.yellow{fill:#ffc72c}.bold{font-weight:700}.heavy{font-weight:800}.tiny{font-size:11px}.small{font-size:13px}.label{font-size:11px;font-weight:800;letter-spacing:1.25px}.title{font-size:30px;font-weight:800;letter-spacing:-.7px}
+    </style>
+  </defs>
+  <rect width="1440" height="1000" fill="#f3f7fc"/>
+
+  <!-- Barra superior -->
+  <rect width="1440" height="78" fill="#fff"/>
+  <path d="M0 77.5H1440" stroke="#e1e8f1"/>
+  <rect x="42" y="16" width="46" height="46" rx="15" fill="#1b3a6b"/>
+  <path d="M55 47c2-10 8-16 14-16 6 0 11 6 13 16-5-4-8-5-13-5s-9 1-14 5Z" fill="#ffc72c"/>
+  <text x="101" y="38" class="bold" font-size="19">YES EMS</text><text x="101" y="56" class="muted tiny">PORTAL DOCENTE</text>
+  <rect x="1020" y="18" width="125" height="42" rx="13" fill="#eef4ff"/><text x="1082" y="44" text-anchor="middle" fill="#1b3a6b" class="bold small">Mis cursos</text>
+  <text x="1185" y="44" class="muted small">Mi avance</text>
+  <circle cx="1360" cy="39" r="20" fill="#fff4cf"/><text x="1360" y="44" text-anchor="middle" fill="#1b3a6b" class="heavy small">D</text>
+
+  <!-- Encabezado atractivo y avance -->
+  <rect x="42" y="105" width="1356" height="226" rx="26" fill="url(#hero)" filter="url(#shadow)"/>
+  <circle cx="1295" cy="118" r="150" fill="#fff" opacity=".045"/><circle cx="1320" cy="120" r="98" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+  <rect x="76" y="132" width="142" height="28" rx="14" fill="#ffc72c"/><text x="147" y="151" text-anchor="middle" fill="#173661" class="label">MI CURSO ACTIVO</text>
+  <text x="76" y="207" class="white heavy" font-size="39" letter-spacing="-1">Excel para docentes</text>
+  <text x="76" y="238" fill="#e3efff" font-size="15">Aprende paso a paso con materiales, videos y actividades de apoyo.</text>
+  <rect x="76" y="265" width="143" height="34" rx="17" fill="#ffffff1c" stroke="#ffffff40"/><text x="147" y="287" text-anchor="middle" class="white bold small">OFIMÁTICA</text>
+  <rect x="233" y="265" width="143" height="34" rx="17" fill="#ffffff1c" stroke="#ffffff40"/><text x="304" y="287" text-anchor="middle" class="white bold small">5 módulos</text>
+  <rect x="986" y="132" width="365" height="165" rx="20" fill="#fff"/>
+  <text x="1014" y="164" fill="#1b3a6b" class="label">PROCESO DEL CURSO</text>
+  <text x="1014" y="208" fill="#172943" class="heavy" font-size="32">40%</text>
+  <rect x="1014" y="226" width="307" height="13" rx="7" fill="#e8edf5"/><rect x="1014" y="226" width="123" height="13" rx="7" fill="url(#progress)"/>
+  <text x="1014" y="270" class="muted small">2 de 5 módulos completados</text>
+
+  <!-- Ruta lateral -->
+  <rect x="42" y="357" width="358" height="582" rx="22" fill="#fff" filter="url(#shadow)"/>
+  <text x="70" y="398" fill="#1b3a6b" class="label">RUTA DE APRENDIZAJE</text>
+  <text x="70" y="425" class="muted small">Sigue los temas en orden</text>
+  <rect x="70" y="447" width="302" height="8" rx="4" fill="#e9eef5"/><rect x="70" y="447" width="121" height="8" rx="4" fill="#ffc72c"/>
+  <path d="M94 499v66m0 40v66m0 40v66m0 40v66" stroke="#d6e1ed" stroke-width="3" stroke-dasharray="5 7"/>
+  <circle cx="94" cy="493" r="18" fill="#dcf6e8"/><path d="m86 493 6 6 11-13" fill="none" stroke="#13834e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="126" y="489" class="bold" font-size="14">1. Primeros pasos</text><text x="126" y="511" fill="#16804e" class="small">Completado · 8 min</text>
+  <circle cx="94" cy="565" r="19" fill="#1b3a6b" stroke="#dce8ff" stroke-width="5"/><text x="94" y="570" text-anchor="middle" class="white bold small">2</text>
+  <text x="126" y="559" fill="#1b3a6b" class="heavy" font-size="14">Fórmulas básicas</text><text x="126" y="581" fill="#1766a8" class="bold small">Estás aquí · 12 min</text>
+  <rect x="126" y="594" width="190" height="25" rx="12" fill="#fff3cf"/><text x="221" y="611" text-anchor="middle" fill="#7b5600" class="label" font-size="9">PDF + VIDEO DE APOYO</text>
+  <circle cx="94" cy="637" r="17" fill="#edf1f7"/><text x="94" y="642" text-anchor="middle" class="muted bold small">3</text><text x="126" y="633" class="bold" font-size="14">Tablas y formato</text><text x="126" y="655" class="muted small">Siguiente tema</text>
+  <circle cx="94" cy="709" r="17" fill="#edf1f7"/><text x="94" y="714" text-anchor="middle" class="muted bold small">4</text><text x="126" y="705" class="bold" font-size="14">Gráficas</text><text x="126" y="727" class="muted small">Pendiente</text>
+  <circle cx="94" cy="781" r="17" fill="#edf1f7"/><text x="94" y="786" text-anchor="middle" class="muted bold small">5</text><text x="126" y="777" class="bold" font-size="14">Cierre del curso</text><text x="126" y="799" class="muted small">Pendiente</text>
+  <rect x="70" y="839" width="302" height="70" rx="16" fill="#fff8e5" stroke="#f6df9b"/><circle cx="99" cy="874" r="17" fill="#ffc72c"/><text x="99" y="880" text-anchor="middle" fill="#173661" class="heavy" font-size="17">i</text><text x="128" y="867" fill="#5e4710" class="bold small">Aprende sin perder tu avance</text><text x="128" y="888" fill="#756b54" class="tiny">Marca cada módulo al terminarlo.</text>
+
+  <!-- Contenido del módulo -->
+  <rect x="424" y="357" width="974" height="582" rx="22" fill="#fff" filter="url(#shadow)"/>
+  <text x="460" y="400" fill="#1b3a6b" class="label">MÓDULO 2 · FÓRMULAS BÁSICAS</text>
+  <text x="460" y="434" class="title">Fórmulas para empezar</text>
+  <text x="460" y="461" class="muted" font-size="14">Practica operaciones sencillas y referencias de celdas.</text>
+  <rect x="460" y="484" width="902" height="270" rx="19" fill="url(#video)"/>
+  <circle cx="1273" cy="545" r="138" fill="#fff" opacity=".06"/><circle cx="1273" cy="545" r="93" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
+  <rect x="490" y="507" width="162" height="28" rx="14" fill="#ffc72c"/><text x="571" y="526" text-anchor="middle" fill="#173661" class="label">VIDEO DE APOYO</text>
+  <rect x="492" y="565" width="136" height="112" rx="14" fill="#fff" opacity=".13"/><path d="M520 645h80M520 625h55M520 605h67" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/><path d="m564 571 32 18-32 18z" fill="#ffc72c"/>
+  <text x="654" y="598" class="white heavy" font-size="21">Repaso visual de las fórmulas</text>
+  <text x="654" y="627" fill="#dcecff" font-size="14">Refuerza el tema con el recurso seleccionado.</text>
+  <rect x="654" y="649" width="177" height="39" rx="12" fill="#ffc72c"/><text x="742" y="674" text-anchor="middle" fill="#173661" class="bold small">Ver video en YouTube ↗</text>
+  <text x="460" y="793" fill="#1b3a6b" class="label">MATERIAL PRINCIPAL</text>
+  <rect x="460" y="810" width="568" height="85" rx="16" fill="#f5f8fd" stroke="#dce5f0"/>
+  <rect x="478" y="829" width="45" height="45" rx="12" fill="#ffe8e4"/><text x="501" y="857" text-anchor="middle" fill="#bd4136" class="heavy small">PDF</text>
+  <text x="540" y="844" class="bold" font-size="14">Presentación: fórmulas básicas</text><text x="540" y="866" class="muted small">Lectura principal · 2.4 MB</text>
+  <rect x="848" y="832" width="158" height="42" rx="13" fill="#1b3a6b"/><text x="927" y="858" text-anchor="middle" class="white bold small">Abrir material ↗</text>
+  <rect x="1048" y="810" width="314" height="85" rx="16" fill="#fff8e5" stroke="#f6df9b"/>
+  <text x="1070" y="841" fill="#6b500b" class="bold small">¿Terminaste este tema?</text><text x="1070" y="863" fill="#7c6e4a" class="tiny">Registra tu avance para continuar.</text>
+  <text x="720" y="976" text-anchor="middle" fill="#718198" class="tiny">PROPUESTA VISUAL · ESTADOS Y CONTENIDOS DE EJEMPLO · NO REPRESENTA UNA PANTALLA YA PUBLICADA</text>
+</svg>

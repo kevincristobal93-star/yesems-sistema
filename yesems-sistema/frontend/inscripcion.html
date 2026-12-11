@@ -32,7 +32,7 @@
             <div><label for="fecha-nacimiento">Fecha de nacimiento</label><input id="fecha-nacimiento" name="fecha-nacimiento" type="date" autocomplete="bday" required /></div>
           </div>
           <label for="curp">CURP</label><input id="curp" name="curp" type="text" minlength="18" maxlength="18" placeholder="18 caracteres" required />
-          <div id="availability-field" hidden><label for="availability-select">Disponibilidad del servicio</label><select id="availability-select" disabled><option value="">Cargando opciones...</option></select><p class="field-help">Selecciona la opción que mejor se adapte a ti.</p></div>
+          <p class="field-help">Este curso es 100% en línea y autogestivo: avanza a tu ritmo desde la plataforma.</p>
           <p class="folio-note"><strong>Tu folio de alumno se generará automáticamente</strong> al confirmar tus datos.</p>
           <label class="check-label"><input id="terms" type="checkbox" required /><span>Confirmo que mis datos son correctos.</span></label>
           <p id="form-message" class="form-message" role="alert" aria-live="polite"></p>
@@ -43,7 +43,7 @@
             <p class="eyebrow">Paso 2 de 3</p><h2>Confirma tu inscripción</h2><p class="card-intro">Revisa tus datos antes de reservar tu lugar.</p>
             <dl class="confirmation-data"><div><dt>Nombre completo</dt><dd id="confirm-name"></dd></div><div><dt>Teléfono</dt><dd id="confirm-phone"></dd></div><div><dt>Fecha de nacimiento</dt><dd id="confirm-birthdate"></dd></div><div><dt>CURP</dt><dd id="confirm-curp"></dd></div><div id="confirm-availability-row" hidden><dt>Disponibilidad</dt><dd id="confirm-availability"></dd></div></dl>
             <p id="confirm-course" class="folio-note"></p>
-            <p class="folio-note"><strong>Al confirmar,</strong> se creará una inscripción pendiente. El acceso al curso se habilita cuando administración verifica que se recibió el pago completo. En esta etapa el comprobante se revisa manualmente.</p>
+            <p class="folio-note"><strong>Al confirmar,</strong> se creará una inscripción pendiente. El acceso se habilitará cuando YES EMS valide el pago completo; después podrás avanzar por los módulos, presentar el examen final y obtener tu constancia digital.</p>
             <div class="confirmation-actions"><button id="back-to-data" class="secondary-button" type="button">Regresar</button><button id="submit-button" class="primary-button" type="submit">Confirmar inscripción</button></div>
           </div>
         </form>

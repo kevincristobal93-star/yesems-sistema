@@ -30,9 +30,8 @@
   const links = [...nav.querySelectorAll('a')];
   const groups = admin ? [
     ['General', ['#resumen','#reportes']],
-    ['Contenidos', ['#aula-prioridad','#cursos','#seguimiento']],
-    ['Gestión comercial', ['#inscripciones','#pagos']],
-    ['Acreditación', ['#constancias']],
+    ['Operación diaria', ['#pagos','#inscripciones','#constancias']],
+    ['Cursos y contenido', ['#cursos','#aula-prioridad','#seguimiento']],
     ['Sistema', ['#respaldos']],
   ] : [
     ['General', ['./panel.html']],
@@ -72,13 +71,13 @@
   }
   const main = document.querySelector('main');
   const views = admin ? {
-    resumen: ['Resumen', '.admin-hero,.metrics,.operations-flow'],
+    resumen: ['Resumen', '.admin-hero,.metrics,.admin-inbox'],
     reportes: ['Reportes', '#reportes'],
     aula: ['Aula virtual', '#aula-prioridad'],
     cursos: ['Cursos y disponibilidad', '#cursos'],
     seguimiento: ['Sesiones y avance', '#seguimiento'],
     inscripciones: ['Inscripciones', '#inscripciones'],
-    pagos: ['Pagos pendientes', '#pagos'],
+    pagos: ['Pagos por validar', '#pagos'],
     constancias: ['Constancias', '#constancias'],
     respaldos: ['Respaldos y recuperación', '#respaldos'],
   } : {

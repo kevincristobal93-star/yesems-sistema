@@ -62,7 +62,7 @@ CatalogoView.bindDetails(grid, () => courses, (course) => {
 
 function render() {
   if (!loaded || loading) return;
-  const filtered = catalogFilters.filter(courses).filter(course=>scope==='enrolled' ? course.ya_inscrito : scope==='available' ? !course.ya_inscrito && !course.oferta_provisional && !course.cupo_lleno && course.activo!==false : true);
+  const filtered = catalogFilters.filter(courses).filter(course=>scope==='enrolled' ? course.ya_inscrito : scope==='available' ? !course.ya_inscrito && !course.oferta_provisional && course.activo!==false : true);
   const number = (value) => value===null || value==='' || !Number.isFinite(Number(value)) ? null : Number(value);
   filtered.sort((a,b)=>{
     if(sort.value==='name') return String(a.nombre||'').localeCompare(String(b.nombre||''),'es');
@@ -100,9 +100,9 @@ async function load() {
   try {
     const [catalog, account] = await Promise.all([request('/cursos'), request('/inscripciones/mias')]);
     const enrolled = new Set((account.inscripciones || []).filter((item) => item.estado !== 'cancelada').map((item) => String(item.id_curso)));
-    courses = (catalog.cursos || []).map((course) => ({ ...course, ya_inscrito: enrolled.has(String(course.id_curso)) }));
+    courses = (catalog.cursos || []).map((course) => ({ ...course, modalidad:'en_linea', modalidades:['en_linea'], ya_inscrito: enrolled.has(String(course.id_curso)) }));
 
-    root.querySelector('#available-count').textContent = courses.filter((course) => course.activo !== false && !course.oferta_provisional && !course.cupo_lleno && !course.ya_inscrito).length;
+    root.querySelector('#available-count').textContent = courses.filter((course) => course.activo !== false && !course.oferta_provisional && !course.ya_inscrito).length;
     root.querySelector('#enrolled-count').textContent = enrolled.size;
     loaded=true;
     catalogFilters.update(courses);

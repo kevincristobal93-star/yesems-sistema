@@ -60,7 +60,7 @@
     const provisional = course.oferta_provisional === true;
     const cls = (name) => student ? name : `course-${name}`;
     const title = student ? 'h2' : 'h3';
-    const places = availability(course);
+    const places = null;
     const action = `<button class="course-more-button" type="button" data-course-details="${escapeHtml(course.id_curso)}" aria-haspopup="dialog" aria-label="Ver más información de ${escapeHtml(course.nombre || 'este curso')}">Ver más información <span aria-hidden="true">→</span></button>`;
     return `<article class="${cls('card')} catalog-tile">
       ${cover(course)}
@@ -70,8 +70,7 @@
       ${student && course.ya_inscrito ? '<p class="badge badge--success student-enrolled-badge">Ya estás inscrito</p>' : ''}
       <${title}>${escapeHtml(course.nombre || 'Curso YES EMS')}</${title}>
       <p class="${cls('description')} catalog-summary">${escapeHtml(course.descripcion || 'Consulta los detalles con nuestro equipo.')}</p>
-      <div class="${cls('data')}"><span>${duration(course)}${provisional ? ' sugeridas' : ''}</span>${hasCapacity(course) ? `<span>${capacity(course)}${provisional ? ' sugeridas' : ''}</span>` : ''}</div>
-      ${places ? `<div class="course-capacity"><label>Cupo disponible: ${places.available} de ${places.total}<meter min="0" max="${places.total}" value="${places.available}">${places.available} de ${places.total} lugares disponibles</meter></label></div>` : ''}
+      <div class="${cls('data')}"><span>${duration(course)}${provisional ? ' sugeridas' : ''}</span>${!provisional ? '<span>100% en línea · a tu ritmo</span>' : ''}</div>
       <p class="${cls('price')}">${price(course)}</p>
       ${action}
     </article>`;
@@ -103,14 +102,12 @@
           <section><h3>Acerca del curso</h3><p class="course-detail-description">${escapeHtml(overview)}</p></section>
           ${plus ? `<section class="course-detail-plus"><h3>El plus de tu capacitación</h3><p>${escapeHtml(plus)}</p></section>` : ''}
           <dl class="course-detail-facts"><div><dt>Duración${provisional ? ' sugerida' : ''}</dt><dd>${duration(course)}</dd></div>
-          ${hasCapacity(course) ? `<div><dt>Cupo${provisional ? ' sugerido' : ''}</dt><dd>${capacity(course)}</dd></div>` : ''}
+          ${!provisional ? '<div><dt>Modalidad</dt><dd>100% en línea · a tu ritmo</dd></div>' : ''}
           <div class="course-detail-price"><dt>Precio</dt><dd>${price(course)}</dd></div></dl>
-          ${provisional ? '<p class="proposal-note">Duración y cupo sujetos a validación. Fechas, modalidad, equipo y materiales por confirmar. Inscripciones aún no abiertas.</p>' : ''}
-          ${!provisional ? '<p class="proposal-note">Para obtener constancia es necesario estar inscrito al curso completo, cubrir el pago y cumplir los requisitos académicos y la validación administrativa.</p>' : ''}
-          ${!provisional && course.duracion_aproximada ? '<p class="proposal-note">Fechas y horarios por acordar con YES EMS. Consulta la disponibilidad y los materiales antes de pagar.</p>' : ''}
+          ${provisional ? '<p class="proposal-note">Duración y contenidos sujetos a validación. Inscripciones aún no abiertas.</p>' : ''}
+          ${!provisional ? '<p class="proposal-note">Curso autogestivo en línea. La constancia digital se habilita al completar los módulos y aprobar el examen final.</p>' : ''}
           ${!provisional && course.activo !== false && course.ya_inscrito ? '<button class="course-more-button" type="button" data-detail-enroll>Ver mi inscripción</button>' : ''}
-          ${!provisional && course.activo !== false && !course.cupo_lleno && !course.ya_inscrito ? '<button class="course-more-button" type="button" data-detail-enroll>Quiero inscribirme</button>' : ''}
-          ${!provisional && course.activo !== false && course.cupo_lleno && !course.ya_inscrito ? '<button class="course-more-button" type="button" disabled>Cupo lleno</button><p class="proposal-note">Por el momento no hay lugares disponibles. Consulta nuevas fechas con YES EMS.</p>' : ''}
+          ${!provisional && course.activo !== false && !course.ya_inscrito ? '<button class="course-more-button" type="button" data-detail-enroll>Quiero inscribirme</button>' : ''}
         </div>
       </div>
       <section class="course-detail-materials"><div><span>CONTENIDO DEL AULA</span><h3>PDF y materiales de estudio</h3></div><p>Los documentos que publique administración se consultan debajo de cada módulo, dentro del aula virtual. El acceso se habilita al confirmar la inscripción y el pago.</p></section>`;
@@ -155,7 +152,7 @@
               }
             }
           }
-          if (e.target.closest('[data-detail-enroll]') && !selected.oferta_provisional && selected.activo !== false && (!selected.cupo_lleno || selected.ya_inscrito)) {
+          if (e.target.closest('[data-detail-enroll]') && !selected.oferta_provisional && selected.activo !== false) {
             dialog.close(); onEnroll(selected);
           }
         });

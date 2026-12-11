@@ -78,7 +78,8 @@
   }
 
   function confirmDiscardPlan() {
-    return (!state.thresholdDirty && !activityFormDirty()) || window.confirm('Hay cambios del plan sin guardar. ¿Cambiar de curso y descartarlos?');
+    if (!state.thresholdDirty && !activityFormDirty()) return Promise.resolve(true);
+    return UI.confirm({ title: '¿Descartar los cambios del plan?', message: 'Hay cambios sin guardar. Si cambias de curso se perderán.', confirmText: 'Descartar y cambiar', cancelText: 'Seguir editando', danger: true });
   }
 
   function readableError(error) {
@@ -141,8 +142,8 @@
       item.append(node('h5', `${index + 1}. ${activity.titulo}`), node('p', activityMetadata(activity)));
       if (!state.course.plan_publicado && !state.course.plan_bloqueado) {
         const actions = node('div', undefined, 'tracking-actions');
-        actions.append(action('Editar', () => editActivity(activity)), action('Retirar del plan', () => {
-          if (state.busy || !window.confirm(`¿Retirar "${activity.titulo}" del plan? Ya no contará en el avance. El registro se conservará en el historial.`)) return;
+        actions.append(action('Editar', () => editActivity(activity)), action('Retirar del plan', async () => {
+          if (state.busy || !await UI.confirm({ title: `¿Retirar «${activity.titulo}» del plan?`, message: 'Ya no contará en el avance. El registro se conservará en el historial.', confirmText: 'Retirar', danger: true }) || state.busy) return;
           mutate(`/actividades/${activity.id_actividad}`, 'DELETE', undefined, 'Actividad retirada del plan.', false, () => {
             if (String(get('tracking-activity-id').value) === String(activity.id_actividad)) resetActivityForm();
           });
@@ -377,7 +378,7 @@
 
   courseSelect.addEventListener('change', async () => {
     if (state.busy) return;
-    if (!confirmDiscardPlan()) { courseSelect.value = state.course?.id_curso || ''; return; }
+    if (!await confirmDiscardPlan()) { courseSelect.value = state.course?.id_curso || ''; return; }
     state.thresholdDirty = false;
     resetActivityForm();
     state.studentId = null;
@@ -422,18 +423,18 @@
     }, id ? 'Actividad actualizada.' : 'Actividad agregada al plan.', false, resetActivityForm);
   });
 
-  get('tracking-publish').addEventListener('click', () => {
-    if (state.busy || !state.course || !window.confirm(`¿Publicar el plan completo de "${state.course.nombre}" con ${state.activities.length} actividades y un mínimo de ${state.course.porcentaje_minimo}%? Todas las actividades tendrán el mismo peso.`)) return;
+  get('tracking-publish').addEventListener('click', async () => {
+    if (state.busy || !state.course || !await UI.confirm({ title: `¿Publicar el plan de «${state.course.nombre}»?`, message: `Incluye ${state.activities.length} actividades y un mínimo de ${state.course.porcentaje_minimo}%. Todas las actividades tendrán el mismo peso.`, confirmText: 'Publicar plan' }) || state.busy) return;
     mutate(`/cursos/${state.course.id_curso}/publicar`, 'POST', undefined, 'Plan publicado. Ya puedes registrar el cumplimiento.');
   });
-  get('tracking-reopen').addEventListener('click', () => {
-    if (state.busy || !state.course || !window.confirm('¿Reabrir el plan? Mientras esté en borrador no se podrán validar conclusiones ni emitir nuevas constancias. Cambiar el plan recalculará el avance de sus docentes.')) return;
+  get('tracking-reopen').addEventListener('click', async () => {
+    if (state.busy || !state.course || !await UI.confirm({ title: '¿Reabrir el plan?', message: 'Mientras esté en borrador no se podrán validar conclusiones ni emitir nuevas constancias. Cambiar el plan recalculará el avance de sus docentes.', confirmText: 'Reabrir plan', danger: true }) || state.busy) return;
     mutate(`/cursos/${state.course.id_curso}/reabrir`, 'POST', undefined, 'Plan abierto para edición. Publícalo de nuevo al terminar.');
   });
   get('tracking-conclude').addEventListener('click', async () => {
     if (state.busy || !state.progress?.puede_concluir || currentAttendanceDirty()) return;
     const inscription = state.inscriptions.find((item) => String(item.id_inscripcion) === String(state.studentId));
-    if (!window.confirm(`¿Validar la conclusión de ${studentName(inscription)}? Tiene ${state.progress.cumplidas} de ${state.progress.total} actividades cumplidas (${state.progress.porcentaje}%) y el pago completo confirmado. El plan quedará protegido y el docente podrá solicitar su constancia.`)) return;
+    if (!await UI.confirm({ title: `¿Validar la conclusión de ${studentName(inscription)}?`, message: `Tiene ${state.progress.cumplidas} de ${state.progress.total} actividades cumplidas (${state.progress.porcentaje}%) y el pago completo confirmado. El plan quedará protegido y el docente podrá solicitar su constancia.`, confirmText: 'Validar conclusión' }) || state.busy) return;
     await mutate(`/inscripciones/${state.studentId}/concluir`, 'POST', undefined, 'Conclusión validada. El docente ya puede solicitar su constancia.', true);
     loadDashboard();
     loadCertificates();

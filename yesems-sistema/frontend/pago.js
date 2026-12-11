@@ -22,10 +22,7 @@ if (!token || !inscriptionId || !/^\d+$/.test(inscriptionId)) {
 const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 function setText(id, value) { document.querySelector(id).textContent = value || '—'; }
 function availabilityLabel(item) {
-  if (!item.disponibilidad_modalidad) return 'Por confirmar';
-  const mode = { en_linea: 'En línea', presencial: 'Presencial', hibrida: 'Híbrida', por_definir: 'Por definir' }[item.disponibilidad_modalidad] || 'Por definir';
-  const time = item.disponibilidad_hora_inicio && item.disponibilidad_hora_fin ? `${String(item.disponibilidad_hora_inicio).slice(0, 5)} – ${String(item.disponibilidad_hora_fin).slice(0, 5)}` : '';
-  return [mode, item.disponibilidad_dia, time, item.disponibilidad_informacion].filter(Boolean).join(' · ');
+  return '100% en línea · a tu ritmo';
 }
 async function loadPayment() {
   try {
@@ -49,9 +46,57 @@ async function loadPayment() {
       return;
     }
     setText('#payment-amount',money.format(Math.max(0,Number(enrollment.monto_total)-paid)));
-    if(enrollment.pagos.some(p=>p.estado==='cancelado')) formMessage.textContent='Un comprobante anterior no fue aprobado. Consulta a YES EMS y sube el comprobante corregido.';
-    if (enrollment.pagos.some((payment) => payment.estado === 'pendiente')) showPending();
+    const lastCancelled=[...enrollment.pagos].reverse().find(p=>p.estado==='cancelado');
+    if(lastCancelled) formMessage.textContent=cancelledMessage(lastCancelled);
+    if (enrollment.pagos.some((payment) => payment.estado === 'pendiente')) {
+      showPending();
+      const result = new URLSearchParams(window.location.search).get('resultado');
+      if (result === 'success') formMessage.textContent = 'Mercado Pago recibió tu pago. Estamos esperando su confirmación; esta página se actualizará sola.';
+      if (result === 'success' || result === 'pending') watchConfirmation();
+    }
   } catch (error) { pageMessage.textContent = error instanceof TypeError ? 'No se pudo conectar con el servidor.' : error.message; }
+}
+// Mensaje según por qué se canceló el último intento: no es lo mismo una tarjeta rechazada que un comprobante.
+function cancelledMessage(payment) {
+  if (payment.metodo_pago !== 'mercado_pago') return 'Un comprobante anterior no fue aprobado. Consulta a YES EMS y sube el comprobante corregido.';
+  if (payment.mp_status === 'abandoned') return '';
+  if (payment.mp_status === 'preference_error') return 'No se pudo abrir Mercado Pago en tu intento anterior. Puedes intentarlo de nuevo o elegir otro método.';
+  if (['refunded', 'charged_back'].includes(payment.mp_status)) return 'Tu pago con Mercado Pago fue reembolsado o desconocido. Si es un error, contacta a YES EMS.';
+  return 'Mercado Pago no aprobó tu último intento (tarjeta rechazada o pago cancelado). No se hizo ningún cargo: puedes intentarlo de nuevo o elegir otro método.';
+}
+async function cancelCheckout(payment, button) {
+  const ok = window.UI?.confirm
+    ? await UI.confirm({ title: '¿Cambiar de método de pago?', message: 'Se cancelará el pago en línea que dejaste pendiente. Si ya pagaste en Mercado Pago, espera unos minutos en lugar de cancelar.', confirmText: 'Cancelar pago en línea' })
+    : window.confirm('Se cancelará el pago en línea pendiente. ¿Continuar?');
+  if (!ok) return;
+  button.disabled = true; button.textContent = 'Cancelando…';
+  try {
+    const response = await fetch(`${API_URL}/pagos/mio/${encodeURIComponent(payment.id_pago)}/cancelar-mercado-pago`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.mensaje || 'No se pudo cancelar el pago en línea.');
+    window.location.replace(`./pago.html?inscripcion=${encodeURIComponent(inscriptionId)}`);
+  } catch (error) {
+    formMessage.classList.remove('success');
+    formMessage.textContent = error instanceof TypeError ? 'No se pudo conectar con el servidor.' : error.message;
+    button.disabled = false; button.textContent = 'Cambiar método de pago';
+  }
+}
+// Al volver de Mercado Pago, el aviso al servidor puede tardar unos segundos: se consulta de nuevo un rato.
+let watching = false;
+function watchConfirmation() {
+  if (watching) return;
+  watching = true;
+  let tries = 0;
+  const timer = setInterval(async () => {
+    tries += 1;
+    try {
+      const response = await fetch(`${API_URL}/pagos/mio/${encodeURIComponent(inscriptionId)}`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await response.json();
+      const pagos = data?.inscripcion?.pagos || [];
+      if (!pagos.some(p => p.estado === 'pendiente')) { clearInterval(timer); window.location.replace(`./pago.html?inscripcion=${encodeURIComponent(inscriptionId)}`); }
+    } catch { /* se reintenta en el siguiente ciclo */ }
+    if (tries >= 24) clearInterval(timer);
+  }, 5000);
 }
 function showPending() {
   const pendingPayment = enrollment.pagos.find((payment) => payment.estado === 'pendiente');
@@ -77,6 +122,16 @@ function showPending() {
         form.after(link);
       }
     } catch { /* Ignore invalid provider URLs. */ }
+    if (!pendingPayment.mp_payment_id) {
+      document.querySelector('#mercado-pago-switch')?.remove();
+      const change = document.createElement('button');
+      change.id = 'mercado-pago-switch';
+      change.type = 'button';
+      change.className = 'secondary-button';
+      change.textContent = 'Cambiar método de pago';
+      change.addEventListener('click', () => cancelCheckout(pendingPayment, change));
+      (document.querySelector('#mercado-pago-resume') || form).after(change);
+    }
   }
   form.querySelectorAll('input, select, button').forEach((element) => { element.disabled = true; });
   submitButton.textContent = isMercadoPago ? 'Pago en proceso' : 'Pago enviado a revisión';

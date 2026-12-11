@@ -27,7 +27,7 @@ const contarAdministradoresActivos = async () => (await pool.query('SELECT COUNT
 const obtenerResumenPanel = async () => {
   const [cursos, alumnos, pagosPendientes, constanciasPendientes, ultimasInscripciones] = await Promise.all([
     pool.query('SELECT COUNT(*)::int AS total FROM cursos WHERE activo = true'),
-    pool.query("SELECT COUNT(*)::int AS total FROM usuarios WHERE activo = true AND rol = 'alumno'"),
+    pool.query("SELECT COUNT(*)::int AS total FROM usuarios WHERE activo = true AND rol IN ('alumno', 'cliente')"),
     pool.query("SELECT COUNT(*)::int AS total FROM pagos WHERE estado = 'pendiente'"),
     pool.query("SELECT COUNT(*)::int AS total FROM constancias WHERE estado = 'pendiente'"),
     pool.query(`SELECT i.id_inscripcion, i.fecha_inscripcion, i.estado, i.monto_total, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido, c.nombre AS curso_nombre
@@ -37,7 +37,7 @@ const obtenerResumenPanel = async () => {
 };
 
 const obtenerPagosPendientes = async () => (await pool.query(`
-  SELECT p.id_pago, p.monto, p.metodo_pago, p.referencia, p.comprobante_url, p.fecha_pago, p.mp_status, i.id_inscripcion,
+  SELECT p.id_pago, p.monto, p.metodo_pago, p.referencia, p.comprobante_url, p.fecha_pago, p.mp_status, p.mp_payment_id, i.id_inscripcion,
          c.nombre AS curso_nombre, u.nombre AS usuario_nombre, u.apellido AS usuario_apellido, u.folio
   FROM pagos p JOIN inscripciones i ON i.id_inscripcion = p.id_inscripcion
   JOIN usuarios u ON u.id_usuario = i.id_usuario JOIN cursos c ON c.id_curso = i.id_curso

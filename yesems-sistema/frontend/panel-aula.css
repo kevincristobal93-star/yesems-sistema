@@ -18,9 +18,13 @@
 .panel-aula-introduction{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .panel-aula-introduction strong{display:block;color:#133d58;font:800 1.03rem Montserrat,sans-serif}
 .panel-aula-introduction p{margin:7px 0 0;color:#63798c;font-size:.88rem;line-height:1.55}
-.panel-aula-progress-count{flex:none;color:var(--blue);font:800 .79rem Montserrat,sans-serif}
-.panel-aula-track{height:9px;overflow:hidden;margin:17px 0 28px;border-radius:var(--radius-pill);background:#e5eef3}
-.panel-aula-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--blue),#31a6a1)}
+.panel-aula-progress-summary{padding:18px 20px;margin:19px 0 30px;border:1px solid #d8e4f2;border-radius:16px;background:linear-gradient(110deg,#f4f8ff 0%,#fff 68%,#fff9e8 100%)}
+.panel-aula-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.panel-aula-progress-heading>strong{color:#1b3a6b;font:800 .9rem Montserrat,sans-serif}
+.panel-aula-progress-percent{color:#1b3a6b;font:800 1.45rem Montserrat,sans-serif}
+.panel-aula-progress-count{margin:3px 0 0;color:#5d6f87;font-size:.8rem}
+.panel-aula-track{height:12px;overflow:hidden;margin:14px 0 0;border-radius:var(--radius-pill);background:#e6ebf3}
+.panel-aula-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1b3a6b,#ffc72c);transition:width .35s ease}
 .panel-aula-module-list{display:grid;gap:17px}
 .panel-aula-module{min-width:0;padding:21px;border:1px solid #d9e5ec;border-radius:var(--radius-lg);background:#fbfdfe}
 .panel-aula-module-heading{display:flex;align-items:center;gap:14px}
@@ -89,9 +93,11 @@
 .panel-aula-course-body{padding:clamp(23px,3.2vw,42px)}
 .panel-aula-introduction strong{color:#0d3d48;font-size:clamp(1.05rem,1.6vw,1.25rem)}
 .panel-aula-introduction p{color:#5b7480}
-.panel-aula-progress-count{color:#12584f}
-.panel-aula-track{height:11px;margin:20px 0 30px;background:#e6efed}
-.panel-aula-track span{background:linear-gradient(90deg,#0d7770,#a5df86)}
+.panel-aula-progress-summary{border-color:#d5e1ef;background:linear-gradient(110deg,#eff5ff 0%,#fff 65%,#fff8e3 100%)}
+.panel-aula-progress-heading>strong,.panel-aula-progress-percent{color:#1b3a6b}
+.panel-aula-progress-count{color:#607087}
+.panel-aula-track{height:12px;margin:14px 0 0;background:#e5ebf4}
+.panel-aula-track span{background:linear-gradient(90deg,#1b3a6b,#ffc72c)}
 .panel-aula-module-list{gap:20px}
 .panel-aula-module{position:relative;padding:clamp(20px,2.4vw,30px);border-color:var(--line-mint);border-radius:var(--radius-lg);background:#fff;box-shadow:var(--shadow-md)}
 .panel-aula-module::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;border-radius:19px 0 0 19px;background:linear-gradient(var(--teal),#a4df87)}
@@ -118,3 +124,22 @@
 
 @media(max-width:850px){.panel-aula-course-heading{align-items:flex-start;flex-direction:column;gap:20px}.panel-aula-access{align-self:flex-start}}
 @media(max-width:680px){.panel-aula-heading{align-items:flex-start}.panel-aula-course{border-radius:var(--radius-lg)}.panel-aula-course-heading{min-height:0;padding:25px 20px}.panel-aula-course-heading h3{font-size:1.55rem}.panel-aula-course-body{padding:20px var(--space-4)}.panel-aula-module{padding:19px var(--space-4)}.panel-aula-module-number{width:48px;height:48px}.panel-aula-module-badge{margin-left:0}.panel-aula-module-heading{display:grid;grid-template-columns:48px minmax(0,1fr)}.panel-aula-module-badge{grid-column:2;justify-self:start}.panel-aula-resource.is-primary{padding:var(--space-4)}.panel-aula-resource-actions button{min-height:42px}}
+/* Resumen compacto por módulos (v5): el estudio ocurre en aula.html. */
+.panel-aula-next{margin:12px 0 0;color:#36515f;font-weight:600;font-size:.9rem}
+.panel-aula-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.panel-aula-step{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line-mint,#d9e5ec);border-radius:var(--radius-md,12px);background:#fff}
+.panel-aula-step-n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e6ebf3;color:#1b3a6b;font:800 .85rem Montserrat,sans-serif}
+.panel-aula-step-title{min-width:0;overflow-wrap:anywhere;font-weight:600;color:#103952}
+.panel-aula-step-badge{padding:5px 10px;border-radius:var(--radius-pill,999px);font:800 .68rem Montserrat,sans-serif;white-space:nowrap;background:#eef1f6;color:#5c7183}
+.panel-aula-step.is-aprobado .panel-aula-step-n{background:#dcf3df;color:#195d38}
+.panel-aula-step.is-aprobado .panel-aula-step-badge{background:#dcf3df;color:#195d38}
+.panel-aula-step.is-en_curso{border-color:var(--teal,#1497a3)}
+.panel-aula-step.is-en_curso .panel-aula-step-n{background:var(--blue,#1b3a6b);color:#fff}
+.panel-aula-step.is-en_curso .panel-aula-step-badge{background:#e8f4f8;color:#176087}
+.panel-aula-step.is-bloqueado{opacity:.7}
+.panel-aula-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px}
+.panel-aula-open{display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:var(--radius-sm,8px);background:var(--blue,#1b3a6b);color:#fff;font:800 .82rem Montserrat,sans-serif;text-decoration:none}
+.panel-aula-open:hover{filter:brightness(1.1)}
+.panel-aula-open:focus-visible{outline:none;box-shadow:var(--focus-ring,0 0 0 3px rgba(27,58,107,.35))}
+.panel-aula-done{color:#195d38;font-weight:700;font-size:.85rem}
+@media(max-width:680px){.panel-aula-step{grid-template-columns:30px minmax(0,1fr)}.panel-aula-step-badge{grid-column:2;justify-self:start}.panel-aula-open{width:100%;justify-content:center}}

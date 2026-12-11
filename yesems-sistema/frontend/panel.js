@@ -18,7 +18,7 @@ function ensureJourney() {
   if (document.querySelector('.student-journey')) return;
   const section = document.createElement('section');
   section.className = 'student-journey'; section.setAttribute('aria-labelledby', 'journey-title');
-  section.innerHTML = `<div class="journey-heading"><div><p class="eyebrow">Tu ruta en YES EMS</p><h2 id="journey-title">Sigue tu proceso paso a paso.</h2></div><p id="journey-summary" role="status" aria-live="polite">Consultando el estado de tu capacitación…</p></div><ol class="journey-steps"><li id="journey-enrollment"><span>1</span><div><strong>Inscripción</strong><small>Elige un curso y completa tus datos.</small></div></li><li id="journey-payment"><span>2</span><div><strong>Pago</strong><small>Envía tu comprobante para revisión.</small></div></li><li id="journey-learning"><span>3</span><div><strong>Aprendizaje</strong><small>Accede al aula y consulta tu avance.</small></div></li><li id="journey-certificate"><span>4</span><div><strong>Constancia</strong><small>Solicítala después de concluir.</small></div></li></ol>`;
+  section.innerHTML = `<div class="journey-heading"><div><p class="eyebrow">Tu ruta en YES EMS</p><h2 id="journey-title">Sigue tu proceso paso a paso.</h2></div><p id="journey-summary" role="status" aria-live="polite">Consultando el estado de tu capacitación…</p></div><ol class="journey-steps"><li id="journey-enrollment"><span>1</span><div><strong>Inscripción</strong><small>Elige un curso y completa tus datos.</small></div></li><li id="journey-payment"><span>2</span><div><strong>Pago</strong><small>YES EMS valida el pago completo.</small></div></li><li id="journey-learning"><span>3</span><div><strong>Módulos y examen</strong><small>Avanza a tu ritmo y aprueba la evaluación final.</small></div></li><li id="journey-certificate"><span>4</span><div><strong>Constancia digital</strong><small>Se genera al aprobar el examen.</small></div></li></ol>`;
   document.querySelector('.quick-summary').after(section);
 }
 
@@ -180,11 +180,10 @@ function renderDeadlineAlerts(items) {
 
 function renderFeaturedCourse(item) {
   const featured = document.querySelector('#featured-course');
-  document.querySelector('#featured-status').textContent = item.progreso?.conclusion_validada === true
-    ? 'Conclusión validada' : InscripcionEstado.estado(item);
+  document.querySelector('#featured-status').textContent = paymentComplete(item) ? 'Aprendizaje autónomo en línea' : InscripcionEstado.estado(item);
   featured.className = 'featured-course';
-  featured.innerHTML = `<div><span class="featured-label">Avance académico</span><h3>${escapeHtml(item.curso_nombre)}</h3><p>${escapeHtml(item.curso_descripcion || 'Curso YES EMS')}</p>${PanelProgreso.renderMeter(item.progreso)}<p class="progress-note">El avance corresponde a las sesiones o actividades que la administración ha registrado como cumplidas.</p></div>
-    <div class="featured-meta"><strong class="${paymentComplete(item) ? '' : 'payment-pending'}">${paymentLabel(item)}</strong><a class="payment-button" href="#inscripcion-${escapeHtml(item.id_inscripcion)}">Ver mi seguimiento</a></div>`;
+  featured.innerHTML = `<div><span class="featured-label">Tu curso</span><h3>${escapeHtml(item.curso_nombre)}</h3><p>${escapeHtml(item.curso_descripcion || 'Curso YES EMS')}</p><p class="progress-note">Completa los módulos publicados y aprueba el examen final para obtener tu constancia digital.</p></div>
+    <div class="featured-meta"><strong class="${paymentComplete(item) ? '' : 'payment-pending'}">${paymentLabel(item)}</strong><a class="payment-button" href="./aula.html?inscripcion=${encodeURIComponent(item.id_inscripcion)}">${paymentComplete(item) ? 'Continuar curso' : 'Revisar pago'}</a></div>`;
 }
 
 function renderActivity(items) {
@@ -253,15 +252,14 @@ function constanciaAction(item) {
     return `<button class="constancia-button" type="button" data-download="${escapeHtml(item.id_constancia)}">Descargar constancia</button>`;
   }
   if (item.estado_constancia === 'pendiente') return '<span class="constancia-status">Constancia en revisión</span>';
-  if (item.estado_constancia === 'rechazada') return '<span class="constancia-status">Solicitud rechazada. Contacta a la administración para revisar tu caso.</span>';
-  if (PanelProgreso.canRequest(item)) return `<button class="constancia-button" type="button" data-request="${escapeHtml(item.id_inscripcion)}">Solicitar constancia</button>`;
-  return '<span class="constancia-status">La constancia requiere avance suficiente, pago completo y conclusión validada.</span>';
+  if (item.estado_constancia === 'rechazada') return `<a class="constancia-button" href="./aula.html?inscripcion=${encodeURIComponent(item.id_inscripcion)}">Completar examen del curso</a>`;
+  return `<a class="constancia-button" href="./aula.html?inscripcion=${encodeURIComponent(item.id_inscripcion)}">Ir al aula y completar el examen</a>`;
 }
 
 function renderEnrollment(item) {
-  return `<article class="enrollment-card" id="inscripcion-${escapeHtml(item.id_inscripcion)}"><div><h3>${escapeHtml(item.curso_nombre)}</h3><p>${escapeHtml(item.curso_descripcion || 'Curso YES EMS')}</p><div class="enrollment-info"><span>Inscripción: ${escapeHtml(formatDate(item.fecha_inscripcion))}</span><span>Disponibilidad: ${escapeHtml(availabilityLabel(item))}</span></div></div>
+  return `<article class="enrollment-card" id="inscripcion-${escapeHtml(item.id_inscripcion)}"><div><h3>${escapeHtml(item.curso_nombre)}</h3><p>${escapeHtml(item.curso_descripcion || 'Curso YES EMS')}</p><div class="enrollment-info"><span>Inscripción: ${escapeHtml(formatDate(item.fecha_inscripcion))}</span><span>Modalidad: 100% en línea · a tu ritmo</span></div></div>
     <div class="enrollment-side"><span class="badge ${InscripcionEstado.clase(item)}">${escapeHtml(InscripcionEstado.estado(item))}</span><strong class="constancia-status">${paymentLabel(item)}</strong><p class="payment-summary">Confirmado: ${amount(item.total_pagado)} de ${amount(item.monto_total)}</p><a class="payment-button" href="./pago.html?inscripcion=${encodeURIComponent(item.id_inscripcion)}">Ver pago</a><div class="constancia-actions">${constanciaAction(item)}</div><p class="panel-feedback" role="status" aria-live="polite"></p></div>
-    ${PanelProgreso.render(item.progreso, item.estado)}</article>`;
+    <p class="progress-note">Completa los módulos publicados y aprueba el examen final en tu aula para obtener la constancia digital.</p></article>`;
 }
 
 function renderJourney(items) {
@@ -282,19 +280,14 @@ function renderJourney(items) {
     return;
   }
   elements.payment.className = 'is-complete';
-  const concluded = Boolean(item.progreso?.conclusion_validada || item.progreso?.concluida_at || item.estado === 'completada');
-  if (!concluded) {
-    elements.learning.className = 'is-current'; elements.learning.setAttribute('aria-current', 'step');
-    summary.textContent = 'Tu pago está confirmado. Continúa con los materiales y actividades del curso.';
-    return;
-  }
-  elements.learning.className = 'is-complete';
   if (item.estado_constancia === 'autorizada') {
+    elements.learning.className = 'is-complete';
     elements.certificate.className = 'is-complete';
     summary.textContent = 'Proceso completado. Tu constancia ya está disponible para descarga.';
   } else {
-    elements.certificate.className = 'is-current'; elements.certificate.setAttribute('aria-current', 'step');
-    summary.textContent = item.estado_constancia === 'pendiente' ? 'Tu constancia está en revisión administrativa.' : 'Ya puedes solicitar tu constancia de participación.';
+    elements.learning.className = 'is-current'; elements.learning.setAttribute('aria-current', 'step');
+    elements.certificate.className = 'is-locked';
+    summary.textContent = 'Tu pago está confirmado. Completa los módulos y aprueba el examen final para recibir la constancia.';
   }
 }
 
@@ -314,7 +307,7 @@ async function loadPanel() {
     ]);
     if (!Array.isArray(data.inscripciones)) throw new Error('La información de las inscripciones no está disponible. Intenta actualizar.');
     const items = data.inscripciones;
-    renderDeadlineAlerts(items);
+    /* Los cursos son autogestivos: no se muestran vencimientos de horarios/sesiones antiguos. */
     renderJourney(items);
     renderCompletion(items, profileData.usuario);
     document.querySelector('#summary-courses').textContent = items.length;

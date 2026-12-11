@@ -12,6 +12,7 @@ router.post('/mercado-pago/webhook', pagoController.webhookMercadoPago);
 router.get('/mio/:id_inscripcion', verificarToken, pagoController.obtenerPagoPropio);
 router.get('/mio/:id/comprobante', verificarToken, pagoController.descargarComprobantePropio);
 router.post('/mio/mercado-pago', verificarToken, pagoController.crearCheckoutMercadoPago);
+router.post('/mio/:id/cancelar-mercado-pago', verificarToken, pagoController.cancelarCheckoutMercadoPago);
 router.post('/mio', verificarToken, uploadPaymentReceipt, pagoController.crearPagoPropio);
 router.use(verificarAdministrador);
 router.get('/', pagoController.listarPagos);

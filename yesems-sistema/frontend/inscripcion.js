@@ -5,8 +5,6 @@ const courseId = new URLSearchParams(window.location.search).get('curso');
 const profileMode = new URLSearchParams(window.location.search).get('modo') === 'perfil';
 const message = document.querySelector('#form-message');
 const submitButton = document.querySelector('#submit-button');
-const availabilityField = document.querySelector('#availability-field');
-const availabilitySelect = document.querySelector('#availability-select');
 const form = document.querySelector('#enrollment-form');
 const personalStep = document.querySelector('#personal-step');
 const confirmationStep = document.querySelector('#confirmation-step');
@@ -48,15 +46,15 @@ async function loadProfile() {
     const response = await fetch(`${API_URL}/usuarios/mio`, {headers:{Authorization:`Bearer ${token}`}});
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error('No se pudieron recuperar tus datos. Puedes completarlos abajo.');
-    if (!profileMode && (!data.usuario.nombre || !data.usuario.apellido || !data.usuario.telefono || !data.usuario.fecha_nacimiento || !data.usuario.curp)) {
-      window.location.replace('./inscripcion.html?modo=perfil');
-      return;
-    }
     profileLoaded = true;
     document.querySelector('#profile-email').textContent = data.usuario.email || '';
     for (const [field,key] of [['nombre','nombre'],['apellido','apellido'],['telefono','telefono'],['fecha-nacimiento','fecha_nacimiento'],['curp','curp']]) {
       const input=document.getElementById(field);
       if(!input.value) input.value=String(data.usuario[key] || '').slice(0,field==='fecha-nacimiento'?10:150);
+    }
+    if (!profileMode && (!data.usuario.nombre || !data.usuario.apellido || !data.usuario.telefono || !data.usuario.fecha_nacimiento || !data.usuario.curp)) {
+      window.location.replace('./inscripcion.html?modo=perfil');
+      return;
     }
   } catch(error) { message.textContent=error.message; }
 }
@@ -92,12 +90,12 @@ async function loadCourse() {
         : Number.isInteger(available)
           ? `${available} ${available === 1 ? 'lugar disponible' : 'lugares disponibles'}`
           : `${course.cupo ?? '—'} lugares${course.oferta_provisional ? ' sugeridos' : ''}`;
-    setText('#course-capacity', capacityText);
-    document.querySelector('#course-capacity').parentElement.hidden = course.control_cupo === false;
+    setText('#course-capacity', '100% en línea · a tu ritmo');
+    document.querySelector('#course-capacity').parentElement.querySelector('dt').textContent = 'Modalidad';
     setText('#course-price', course.oferta_provisional || course.precio === null || course.precio === undefined ? 'Por confirmar' : new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(course.precio)));
     document.querySelector('#course-loading').hidden = true;
     document.querySelector('#course-content').hidden = false;
-    if (course.oferta_provisional || !course.activo || course.cupo_lleno) {
+    if (course.oferta_provisional || !course.activo) {
       form.hidden = true;
       const notice = document.createElement('p');
       notice.className = 'folio-note';
@@ -108,45 +106,9 @@ async function loadCourse() {
       submitButton.disabled = true;
       return;
     }
-    loadAvailabilities();
   } catch (error) { document.querySelector('#course-loading').textContent = error.message; }
 }
 
-function availabilityLabel(item) {
-  const modality = { en_linea: 'En línea', presencial: 'Presencial', hibrida: 'Híbrida', por_definir: 'Por definir' }[item.modalidad] || 'Por definir';
-  const dateLabel = (value) => {
-    if (!value) return '';
-    const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
-    return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
-  };
-  const start = dateLabel(item.fecha_inicio);
-  const end = dateLabel(item.fecha_fin);
-  const dates = start && end ? (start === end ? start : `${start} al ${end}`) : start || end;
-  const time = item.hora_inicio && item.hora_fin ? ` · ${String(item.hora_inicio).slice(0, 5)} – ${String(item.hora_fin).slice(0, 5)}` : '';
-  return [dates, item.dia_semana, time, modality, item.informacion_adicional].filter(Boolean).join(' · ');
-}
-
-async function loadAvailabilities() {
-  try {
-    const response = await fetch(`${API_URL}/cursos/${encodeURIComponent(courseId)}/disponibilidades`);
-    const data = await response.json();
-    if (!response.ok || !data.ok) return;
-    const options = data.disponibilidades || [];
-    if (!options.length) return;
-    availabilitySelect.innerHTML = '<option value="">Selecciona una opción</option>';
-    options.forEach((item) => {
-      const option = document.createElement('option');
-      option.value = item.id_horario;
-      option.textContent = availabilityLabel(item);
-      availabilitySelect.appendChild(option);
-    });
-    availabilitySelect.disabled = false;
-    availabilitySelect.required = true;
-    availabilityField.hidden = false;
-  } catch (_) {
-    // Si no se logra consultar la disponibilidad, la inscripción puede continuar.
-  }
-}
 function showPersonalStep() {
   if (submitting || saving) return;
   document.querySelector('#continue-button').before(message);
@@ -170,9 +132,7 @@ async function showConfirmationStep() {
   document.querySelector('#confirm-birthdate').textContent = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long' }).format(new Date(`${document.querySelector('#fecha-nacimiento').value}T00:00:00`));
   document.querySelector('#confirm-curp').textContent = document.querySelector('#curp').value.trim().toUpperCase();
   document.querySelector('#confirm-course').textContent = `${document.querySelector('#course-title').textContent} · ${document.querySelector('#course-price').textContent} · ${document.querySelector('#course-duration').textContent}`;
-  const hasAvailability = !availabilitySelect.disabled && availabilitySelect.value;
-  document.querySelector('#confirm-availability-row').hidden = !hasAvailability;
-  if (hasAvailability) document.querySelector('#confirm-availability').textContent = availabilitySelect.options[availabilitySelect.selectedIndex].textContent;
+  document.querySelector('#confirm-availability-row').hidden = true;
   personalStep.hidden = true;
   confirmationStep.hidden = false;
   confirmationStep.querySelector('.confirmation-actions').before(message);
@@ -245,7 +205,7 @@ form.addEventListener('submit', async (event) => {
         id_curso: courseId,
         nombre: document.querySelector('#nombre').value.trim(),
         apellido: document.querySelector('#apellido').value.trim(),
-        id_horario: availabilitySelect.disabled ? null : Number(availabilitySelect.value),
+        id_horario: null,
         telefono: document.querySelector('#telefono').value.trim(),
         fecha_nacimiento: document.querySelector('#fecha-nacimiento').value,
         curp: document.querySelector('#curp').value.trim(),

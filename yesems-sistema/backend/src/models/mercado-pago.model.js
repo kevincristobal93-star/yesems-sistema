@@ -88,7 +88,8 @@ async function procesarPagoVerificado(payment) {
     }
     const amountMatches = Math.round(Number(payment.transaction_amount) * 100) === Math.round(Number(row.monto) * 100);
     if (!amountMatches || payment.currency_id !== 'MXN' || payment.external_reference !== row.mp_external_reference) {
-      await client.query("UPDATE pagos SET mp_status='amount_mismatch' WHERE id_pago=$1", [row.id_pago]);
+      // Se guarda el id del pago para que administración lo encuentre en Mercado Pago.
+      await client.query("UPDATE pagos SET mp_status='amount_mismatch',mp_payment_id=$2 WHERE id_pago=$1", [row.id_pago, paymentId]);
       return { matched: true, mismatch: true };
     }
 
@@ -126,9 +127,26 @@ async function procesarPagoVerificado(payment) {
       return { matched: true, cancelled: true };
     }
 
-    await client.query('UPDATE pagos SET mp_status=$1 WHERE id_pago=$2', [String(payment.status || 'unknown').slice(0, 30), row.id_pago]);
+    // Se guarda el id del pago en curso (OXXO, revisión…): así el alumno ya no puede cancelarlo por error.
+    await client.query('UPDATE pagos SET mp_status=$1,mp_payment_id=$3 WHERE id_pago=$2', [String(payment.status || 'unknown').slice(0, 30), row.id_pago, paymentId]);
     return { matched: true, pending: true };
   });
 }
 
-module.exports = { prepararPago, guardarPreferencia, cancelarPreparacion, procesarPagoVerificado };
+// El alumno abandona un checkout sin pagar para elegir otro método. Si después Mercado Pago
+// aprueba ese mismo pago, procesarPagoVerificado lo registra igual (y marca revisión si hubiera sobrepago).
+async function cancelarCheckoutPropio({ idPago, idUsuario }) {
+  const found = (await pool.query(
+    `SELECT p.id_inscripcion FROM pagos p JOIN inscripciones i ON i.id_inscripcion=p.id_inscripcion
+     WHERE p.id_pago=$1 AND i.id_usuario=$2 AND p.metodo_pago='mercado_pago'`, [idPago, idUsuario])).rows[0];
+  if (!found) throw httpError(404, 'Pago no encontrado');
+  return withEnrollmentLock(found.id_inscripcion, async (client) => {
+    const result = await client.query(
+      `UPDATE pagos SET estado='cancelado',mp_status='abandoned'
+       WHERE id_pago=$1 AND estado='pendiente' AND mp_payment_id IS NULL RETURNING id_pago`, [idPago]);
+    if (!result.rowCount) throw httpError(409, 'Este pago ya no se puede cancelar: Mercado Pago lo está procesando o ya terminó. Revisa su estado en unos minutos.');
+    return { id_pago: idPago };
+  });
+}
+
+module.exports = { cancelarCheckoutPropio, prepararPago, guardarPreferencia, cancelarPreparacion, procesarPagoVerificado };

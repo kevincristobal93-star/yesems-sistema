@@ -116,6 +116,16 @@ class BrowserClient {
       await this.command('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
       return;
     }
+    // El origen de prueba usa un puerto aleatorio que la lista CORS real no incluye:
+    // la verificación previa se responde aquí, igual que la de producción.
+    if (request.method === 'OPTIONS') {
+      await this.command('Fetch.fulfillRequest', { requestId, responseCode: 204, responseHeaders: [
+        { name: 'Access-Control-Allow-Origin', value: this.origin },
+        { name: 'Access-Control-Allow-Headers', value: 'authorization,content-type' },
+        { name: 'Access-Control-Allow-Methods', value: 'GET,POST,PUT,PATCH,DELETE,OPTIONS' },
+      ] });
+      return;
+    }
     const headers = {};
     for (const [name, value] of Object.entries(request.headers)) {
       if (['authorization', 'content-type'].includes(name.toLowerCase())) headers[name] = value;

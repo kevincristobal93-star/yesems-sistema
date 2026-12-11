@@ -76,6 +76,16 @@ const crearCheckoutMercadoPago = async (req, res) => {
   }
 };
 
+const cancelarCheckoutMercadoPago = async (req, res) => {
+  try {
+    const idPago = positiveId(req.params.id);
+    await mercadoPagoModel.cancelarCheckoutPropio({ idPago, idUsuario: req.admin.id_usuario });
+    res.json({ ok: true, mensaje: 'Pago en línea cancelado. Ya puedes elegir otro método.' });
+  } catch (error) {
+    sendError(res, error);
+  }
+};
+
 const webhookMercadoPago = async (req, res) => {
   try {
     const type = req.query.type || req.query.topic || req.body?.type;
@@ -276,6 +286,7 @@ const resumenPorInscripcion = async (req, res) => {
 
 module.exports = {
   crearCheckoutMercadoPago,
+  cancelarCheckoutMercadoPago,
   webhookMercadoPago,
   obtenerPagoPropio,
   crearPagoPropio,

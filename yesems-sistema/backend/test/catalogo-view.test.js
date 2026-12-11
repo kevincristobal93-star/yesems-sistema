@@ -20,9 +20,10 @@ test.each([undefined, null, '', false, -1, 'abc', 15])('no inventa barra ni urge
 
 test('barra real, sin urgencia cuando está lleno ni cuando el control está desactivado', () => {
   const limited = { ...course, lugares_disponibles: 2, es_nuevo: true };
-  expect(card(limited)).toContain('<meter min="0" max="12" value="2">');
-  expect(card(limited)).toContain('Últimos lugares');
+  expect(card(limited)).not.toContain('<meter');
+  expect(card(limited)).not.toContain('Últimos lugares');
   expect(card(limited)).toContain('Nuevo');
+  expect(card(limited)).toContain('100% en línea');
   for (const extra of [{control_cupo:false}, {cupo_confirmado:false}, {oferta_provisional:true}, {cupo:null}]) {
     expect(card({...limited,...extra})).not.toContain('<meter');
     expect(card({...limited,...extra})).not.toContain('Últimos lugares');
@@ -50,7 +51,7 @@ describe.each([false, true])('Catálogo (alumno=%s)', (student) => {
     const html = card({ ...course, oferta_provisional: true }, student);
     expect(html).toContain('Costo por confirmar');
     expect(html).toContain('32 horas sugeridas');
-    expect(html).toContain('12 personas por grupo sugeridas');
+    expect(html).not.toContain('personas por grupo');
     expect(html).toContain('Ver más información');
     expect(html).toContain('data-course-details="7"');
     expect(html).not.toContain('api.whatsapp.com');
@@ -100,13 +101,11 @@ test('la ficha del catálogo separa imágenes públicas y materiales privados', 
   expect(details(course)).toContain('course-detail-placeholder');
 });
 
-test('muestra lugares reales y bloquea la acción cuando el cupo está lleno', () => {
-  expect(card({ ...course, lugares_disponibles: 3 })).toContain('3 lugares disponibles');
-  expect(card({ ...course, lugares_disponibles: 1 })).toContain('1 lugar disponible');
+test('los cursos autogestivos no bloquean la inscripción por cupos o horarios', () => {
+  expect(card({ ...course, lugares_disponibles: 3 })).toContain('100% en línea');
   const full = details({ ...course, oferta_provisional: false, cupo_lleno: true, lugares_disponibles: 0 });
-  expect(full).toContain('Cupo lleno');
-  expect(full).toContain('no hay lugares disponibles');
-  expect(full).not.toContain('data-detail-enroll');
+  expect(full).toContain('data-detail-enroll');
+  expect(full).toContain('completar los módulos');
 });
 
 test('el catálogo del alumno reconoce una inscripción existente', () => {
@@ -127,7 +126,7 @@ test.each(['Reparación de celulares', 'Sublimación y diseño (crea tu marca)',
     expect(html).not.toContain('clase individual');
     expect(html).not.toContain('$100.00');
   }
-  expect(details(updated)).toContain('es necesario estar inscrito al curso completo');
+  expect(details(updated)).toContain('completar los módulos y aprobar el examen final');
 });
 test.each([['Reparación de celulares', 'phone'], ['Sublimación y diseño', 'shirt'], ['Corte y grabado láser', 'laser'], ['Impresión 3D', 'printer']])('icono de %s', (nombre, type) => {
   expect(icon({ nombre })).toContain(`data-icon="${type}"`);

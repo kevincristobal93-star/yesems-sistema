@@ -167,7 +167,7 @@ async function loadCourses() {
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.mensaje || 'No se pudo cargar el catálogo.');
 
-    courses = data.cursos || [];
+    courses = (data.cursos || []).map(course => ({ ...course, modalidad:'en_linea', modalidades:['en_linea'] }));
     catalogFilters.update(courses);
   } catch (error) {
     message.textContent = error instanceof TypeError

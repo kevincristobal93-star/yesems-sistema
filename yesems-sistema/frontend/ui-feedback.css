@@ -1,0 +1,117 @@
+/* Avisos y diálogos de confirmación (ui-feedback.js). Requiere tokens.css. */
+.ui-toast-region {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(380px, calc(100vw - 2 * var(--space-4)));
+  pointer-events: none;
+}
+.ui-toast {
+  display: grid;
+  grid-template-columns: 20px 1fr 28px;
+  gap: var(--space-3);
+  align-items: start;
+  padding: 14px var(--space-3) 14px var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+  font: 600 .9rem/1.45 "Open Sans", Arial, sans-serif;
+  pointer-events: auto;
+  animation: ui-toast-in var(--duration-normal) var(--ease);
+}
+.ui-toast > svg { width: 20px; height: 20px; margin-top: 1px; color: var(--blue); }
+.ui-toast--success { border-left-color: var(--green); }
+.ui-toast--success > svg { color: var(--green); }
+.ui-toast--error { border-left-color: var(--danger); }
+.ui-toast--error > svg { color: var(--danger); }
+.ui-toast-text { margin: 0; overflow-wrap: anywhere; }
+.ui-toast-close {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.ui-toast-close:hover { color: var(--ink); background: var(--soft); }
+.ui-toast-close svg { width: 16px; height: 16px; }
+.ui-toast.is-leaving { opacity: 0; transform: translateY(8px); transition: opacity 200ms, transform 200ms; }
+@keyframes ui-toast-in { from { opacity: 0; transform: translateY(12px); } }
+
+.ui-dialog {
+  width: min(460px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+  font: 400 .95rem/1.6 "Open Sans", Arial, sans-serif;
+}
+.ui-dialog[open] { animation: ui-dialog-in var(--duration-normal) var(--ease); }
+.ui-dialog::backdrop { background: rgb(6 31 52 / 55%); backdrop-filter: blur(3px); }
+@keyframes ui-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.ui-dialog-head { display: flex; gap: var(--space-3); align-items: center; }
+.ui-dialog-icon {
+  display: grid;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  place-items: center;
+  color: var(--blue);
+  background: var(--info-soft);
+}
+.ui-dialog-icon svg { width: 22px; height: 22px; }
+.ui-dialog--danger .ui-dialog-icon { color: var(--danger); background: var(--danger-soft); }
+.ui-dialog-title { margin: 0; font: 700 1.15rem/1.3 "Montserrat", Arial, sans-serif; letter-spacing: -.01em; }
+.ui-dialog-message { margin: var(--space-4) 0 0; color: var(--muted); }
+.ui-dialog-label { display: block; margin-top: var(--space-4); color: var(--ink); font-size: .88rem; font-weight: 600; }
+.ui-dialog-label strong { overflow-wrap: anywhere; }
+.ui-dialog-input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+.ui-dialog-input:focus { border-color: var(--blue); }
+.ui-dialog-actions { display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-6); }
+.ui-button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: 700 .85rem "Montserrat", Arial, sans-serif;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+.ui-button:disabled { cursor: not-allowed; opacity: .5; }
+.ui-button.is-ghost { border-color: var(--line); color: var(--ink); background: var(--white); }
+.ui-button.is-ghost:hover { background: var(--soft); }
+.ui-button.is-primary { color: var(--white); background: var(--blue); }
+.ui-button.is-primary:not(:disabled):hover { background: var(--blue-dark); }
+.ui-button.is-danger { color: var(--white); background: var(--danger); }
+.ui-button.is-danger:not(:disabled):hover { background: #912018; }
+
+@media (max-width: 520px) {
+  .ui-toast-region { right: var(--space-4); bottom: var(--space-4); }
+  .ui-dialog-actions { flex-direction: column-reverse; }
+  .ui-button { width: 100%; }
+}

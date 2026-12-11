@@ -1,0 +1,151 @@
+/* Orden visual del panel administrativo: una sola jerarquía de títulos, bandeja de pendientes
+   y acciones rápidas. Se carga al final para ordenar sin reescribir las hojas anteriores. */
+
+/* ---- Barra superior: el logo ya está en el menú lateral; aquí van fecha y atajos. */
+@media (min-width: 1100px) {
+  .admin-topbar .topbar-brand { visibility: hidden; }
+}
+.topbar-quick { display: flex; gap: 10px; align-items: center; }
+.topbar-quick-link, .topbar-quick-button {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: var(--radius-sm);
+  font: 700 .8rem Montserrat, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.topbar-quick-link { border: 1px solid var(--line); color: var(--navy); background: #fff; }
+.topbar-quick-link:hover { border-color: var(--blue); color: var(--blue); }
+.topbar-quick-button { border: 0; color: #fff; background: var(--blue); }
+.topbar-quick-button:hover { background: var(--blue-dark); }
+.topbar-quick a:focus-visible, .topbar-quick button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (max-width: 760px) { .topbar-quick { display: none; } }
+
+/* ---- Un solo título por vista: el encabezado de la página. Los títulos internos repetidos se ocultan. */
+.sidebar-layout main > section > .section-heading .eyebrow,
+.sidebar-layout main > section > .section-heading > div > h2,
+.sidebar-layout main > #respaldos > .eyebrow,
+.sidebar-layout main > #respaldos > h2,
+.sidebar-layout main > .admin-aula-priority .admin-aula-priority-kicker,
+.sidebar-layout main > .admin-aula-priority .admin-aula-priority-heading h2 { display: none; }
+.sidebar-layout main > section > .section-heading p { margin-top: 0; }
+.sidebar-layout main[data-view="resumen"] > .dashboard-view-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sidebar-layout .dashboard-view-title { margin-bottom: 8px; }
+
+/* ---- Saludo compacto */
+.admin-hero { padding: 24px 28px; box-shadow: var(--shadow-sm); animation: none; }
+.admin-hero:before, .admin-hero:after { display: none; }
+.admin-hero h1 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.admin-hero p:not(.eyebrow) { margin: 6px 0 0; color: #d6e6ee; }
+.admin-hero .hero-status { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 0; border: 0; background: none; }
+.admin-hero .hero-status:hover { transform: none; background: none; }
+.admin-hero .hero-status > span { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; animation: none; color: #cfe1ea; font-size: .8rem; }
+.admin-hero .hero-status button { min-height: 38px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .35); border-radius: var(--radius-sm); color: #fff; background: rgba(255, 255, 255, .08); font: 700 .8rem Montserrat, sans-serif; cursor: pointer; }
+.admin-hero .hero-status button:hover { background: rgba(255, 255, 255, .16); }
+.admin-hero .hero-status button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, .45); }
+
+/* ---- Indicadores: cada tarjeta lleva a su sección */
+.sidebar-layout main .metrics { margin: 16px 0 0; }
+a.metric-card { color: inherit; text-decoration: none; }
+a.metric-card:hover { transform: translateY(-2px); }
+a.metric-card:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ---- Bandeja de pendientes */
+.admin-inbox { padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-sm); }
+.sidebar-layout main > .admin-inbox { margin-top: 16px; }
+.admin-inbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.admin-inbox-head h2 { margin: 0; color: var(--navy); font: 800 1.15rem Montserrat, sans-serif; letter-spacing: 0; }
+.admin-inbox-count { padding: 4px 12px; border-radius: var(--radius-pill); background: var(--warning-soft); color: var(--warning-ink); font: 700 .76rem Montserrat, sans-serif; }
+.admin-inbox-count.is-clear { background: var(--success-soft); color: var(--green); }
+.admin-inbox-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.admin-inbox-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius-sm); background: #fff; }
+.admin-inbox-item.is-urgent { border-left-color: var(--danger); background: #fffafa; }
+.admin-inbox-item.is-normal { border-left-color: var(--gold); }
+.admin-inbox-item.is-info { border-left-color: var(--blue); }
+.admin-inbox-item.is-done { border-left-color: var(--green); grid-template-columns: 40px minmax(0, 1fr); }
+.admin-inbox-item.is-error { display: block; border-left-color: var(--danger); color: var(--danger); }
+.admin-inbox-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--info-soft); color: var(--blue); }
+.is-urgent .admin-inbox-icon { background: var(--danger-soft); color: var(--danger); }
+.is-normal .admin-inbox-icon { background: var(--warning-soft); color: var(--warning-ink); }
+.is-done .admin-inbox-icon { background: var(--success-soft); color: var(--green); }
+.admin-inbox-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.admin-inbox-copy { min-width: 0; }
+.admin-inbox-copy strong { display: block; color: var(--ink); font: 700 .92rem/1.35 Montserrat, sans-serif; overflow-wrap: anywhere; }
+.admin-inbox-copy p { margin: 3px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.admin-inbox-flag { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--danger); color: #fff; font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
+.admin-inbox-action { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border: 1px solid var(--blue); border-radius: var(--radius-sm); color: var(--blue); background: #fff; font: 700 .8rem Montserrat, sans-serif; text-decoration: none; white-space: nowrap; }
+.admin-inbox-action:hover { color: #fff; background: var(--blue); }
+.admin-inbox-action:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.is-urgent .admin-inbox-action { border-color: var(--danger); color: #fff; background: var(--danger); }
+.is-urgent .admin-inbox-action:hover { filter: brightness(1.08); }
+@media (max-width: 640px) {
+  .admin-inbox { padding: 18px 16px; }
+  .admin-inbox-item { grid-template-columns: 36px minmax(0, 1fr); }
+  .admin-inbox-action { grid-column: 1 / -1; justify-content: center; }
+  .admin-hero { flex-direction: column; align-items: flex-start; }
+  .admin-hero .hero-status { align-items: flex-start; }
+}
+
+/* ---- Contadores del menú */
+.sidebar-layout #admin-menu nav a .nav-badge {
+  margin-left: auto; min-width: 22px; padding: 2px 7px; border-radius: var(--radius-pill); box-sizing: border-box;
+  background: var(--danger); color: #fff; font: 800 .7rem/1.4 Montserrat, sans-serif; text-align: center;
+}
+.sidebar-layout #admin-menu nav a.active .nav-badge { background: var(--navy); }
+
+/* ---- Tablas: revisión de Mercado Pago y acciones peligrosas discretas */
+#payment-table tr.needs-review td { background: #fff6f5; }
+#payment-table tr.needs-review td:first-child { box-shadow: inset 4px 0 0 var(--danger); }
+.table-action.cancel.is-quiet { border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.table-action.cancel.is-quiet:hover { color: var(--danger); }
+.action-group { vertical-align: middle; }
+
+/* ---- Cursos: descripción breve y acceso directo al aula */
+.course-admin-card p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.course-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.course-admin-aula { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: var(--radius-sm); background: var(--navy); color: #fff; font: 700 .78rem Montserrat, sans-serif; text-decoration: none; white-space: nowrap; }
+.course-admin-aula:hover { background: var(--blue); }
+.course-admin-aula:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ---- Pie sobrio: es una herramienta interna, no una página de ventas */
+.admin-footer.admin-footer--compact {
+  display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; align-items: center;
+  margin: 40px 0 0; padding: 18px 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+  background: none; box-shadow: none; color: var(--muted); font-size: .8rem;
+}
+.admin-footer.admin-footer--compact a { color: var(--blue); font-weight: 600; text-decoration: none; min-height: 0; padding: 0; }
+.admin-footer.admin-footer--compact a:hover { text-decoration: underline; }
+.admin-footer.admin-footer--compact::before, .admin-footer.admin-footer--compact::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) { a.metric-card:hover { transform: none; } }
+
+/* ---- Ajustes tras revisar en pantalla */
+.metrics > a.metric-card { display: flex; gap: 15px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-md); align-items: center; background: #fff; box-shadow: var(--shadow-sm); }
+.metrics > a.metric-card:hover { border-color: #c8dce5; box-shadow: var(--shadow-md); }
+/* El contador ya aparece en el menú: el encabezado interno vacío no ocupa espacio. */
+.sidebar-layout main > .data-section > .section-heading .pending-count { display: none; }
+.sidebar-layout main > .data-section > .section-heading:not(:has(p, button, a)) { display: none; }
+td.action-group { display: table-cell; white-space: nowrap; }
+td.action-group > * + * { margin-left: 6px; }
+.list-filters button { padding: 9px 14px; font: 700 .8rem Montserrat, sans-serif; }
+@media (max-width: 640px) {
+  .sidebar-layout main .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metrics > a.metric-card { padding: 14px; gap: 0; }
+  .metrics > a.metric-card .metric-icon, .metrics > a.metric-card small { display: none; }
+  .metrics > a.metric-card span { font-size: .78rem; }
+  .metrics > a.metric-card strong { margin-top: 4px; font-size: 1.5rem; }
+}
+/* Los filtros heredaban el margen grande de las etiquetas del formulario de acceso. */
+.list-filters label { margin: 0; }
+@media (max-width: 640px) {
+  .list-filters { gap: 10px; padding: 12px; }
+  .list-filters label { flex: 1 1 calc(50% - 10px); }
+  .list-filters label:first-child { flex-basis: 100%; }
+  /* Tablas como tarjetas: sin desplazamiento lateral en el celular. */
+  .sidebar-layout main .data-section .table-wrap { overflow: visible; }
+  .sidebar-layout main .data-section .table-wrap table, .sidebar-layout main .data-section .table-wrap tbody { display: block; width: 100%; }
+  .sidebar-layout main .data-section .table-wrap thead { display: none; }
+  .sidebar-layout main .data-section .table-wrap tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
+  .sidebar-layout main .data-section .table-wrap td { display: block; padding: 0; border: 0; font-size: .86rem; }
+  .sidebar-layout main .data-section .table-wrap td:first-child { grid-column: 1 / -1; font-weight: 700; color: var(--ink); }
+  .sidebar-layout main .data-section .table-wrap td[colspan] { grid-column: 1 / -1; font-weight: 400; }
+  .sidebar-layout main .data-section .table-wrap td.action-group, .sidebar-layout main .data-section .table-wrap td:last-child { grid-column: 1 / -1; padding-top: 8px; white-space: normal; }
+  #payment-table tr.needs-review { border-color: var(--danger); background: #fff6f5; }
+  #payment-table tr.needs-review td { background: none; box-shadow: none; }
+}

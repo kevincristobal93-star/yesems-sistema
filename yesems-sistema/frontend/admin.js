@@ -65,6 +65,13 @@ if (!token || !admin) {
   loadCertificates();
 }
 
+const STATE_LABELS = { pendiente: 'Pendiente', confirmada: 'Confirmada', completada: 'Completada', cancelada: 'Cancelada', autorizada: 'Autorizada', rechazada: 'Rechazada', completado: 'Completado', cancelado: 'Cancelado' };
+const METHOD_LABELS = { efectivo: 'Efectivo', transferencia: 'Transferencia', mercado_pago: 'Mercado Pago' };
+const label = (map, value) => map[value] || String(value || '—');
+// Estados de Mercado Pago que el sistema no puede resolver solo.
+const MP_REVIEW = new Set(['amount_mismatch', 'approved_review_required']);
+const MP_STATUS = { preparing: 'preparando el checkout', pending: 'el alumno aún no paga', in_process: 'pago en proceso (por ejemplo OXXO)', amount_mismatch: 'el monto o la moneda no coinciden', approved_review_required: 'aprobado, pero supera lo que se debía' };
+
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
 }
@@ -80,7 +87,7 @@ async function loadCourseManagement() {
     adminCourses = coursesData.cursos || [];
     categories = categoriesData.categorias || [];
     coursesMessage.hidden = true;
-    coursesList.innerHTML = adminCourses.length ? adminCourses.map((course) => `<article class="course-admin-card"><div><h3>${escapeHtml(course.nombre)}</h3><p>${escapeHtml(course.descripcion || 'Sin descripción disponible.')}</p></div><div class="course-admin-meta"><span>${escapeHtml(course.categoria || 'Sin categoría')}</span><span>${Number(course.duracion_horas)} horas</span><span>${Number(course.cupo)} lugares</span><span>${course.oferta_provisional ? 'Propuesta · Costo por confirmar' : money.format(Number(course.precio || 0))}</span></div><div class="course-admin-actions"><button type="button" data-edit-course="${course.id_curso}">Editar</button><button type="button" data-delete-course="${course.id_curso}">Desactivar</button></div></article>`).join('') : '<p class="empty-state">Aún no hay cursos activos. Crea el primero para mostrarlo en el catálogo público.</p>';
+    coursesList.innerHTML = adminCourses.length ? adminCourses.map((course) => `<article class="course-admin-card"><div><h3>${escapeHtml(course.nombre)}</h3><p>${escapeHtml(course.descripcion || 'Sin descripción disponible.')}</p></div><div class="course-admin-meta"><span>${escapeHtml(course.categoria || 'Sin categoría')}</span><span>${Number(course.duracion_horas)} horas</span><span>${Number(course.cupo)} lugares</span><span>${course.oferta_provisional ? 'Propuesta · Costo por confirmar' : money.format(Number(course.precio || 0))}</span></div><div class="course-admin-actions"><a class="course-admin-aula" href="./admin-aula.html?curso=${course.id_curso}">Contenido del aula</a><button type="button" data-edit-course="${course.id_curso}">Editar</button><button type="button" data-delete-course="${course.id_curso}">Desactivar</button></div></article>`).join('') : '<p class="empty-state">Aún no hay cursos activos. Crea el primero para mostrarlo en el catálogo público.</p>';
   } catch (error) {
     coursesMessage.hidden = false;
     coursesMessage.textContent = error.message;
@@ -164,16 +171,17 @@ coursesList.addEventListener('click', async (event) => {
     openCourseDialog(adminCourses.find((course) => String(course.id_curso) === editButton.dataset.editCourse));
     return;
   }
-  if (!deleteButton || !window.confirm('¿Desactivar este curso? Dejará de mostrarse al público, sin borrar sus inscripciones.')) return;
+  if (!deleteButton || !await UI.confirm({ title: '¿Desactivar este curso?', message: 'Dejará de mostrarse al público, sin borrar sus inscripciones.', confirmText: 'Desactivar curso', danger: true })) return;
   deleteButton.disabled = true;
   try {
     await request(`/cursos/${deleteButton.dataset.deleteCourse}`, { method: 'DELETE' });
     await loadCourseManagement();
     loadDashboard();
     document.dispatchEvent(new Event('yesems:admin-data-changed'));
+    UI.toast('Curso desactivado.', 'success');
   } catch (error) {
     deleteButton.disabled = false;
-    alert(error.message);
+    UI.toast(error.message, 'error');
   }
 });
 
@@ -184,14 +192,15 @@ availabilityList.addEventListener('click', async (event) => {
     openAvailabilityDialog(availabilities.find((availability) => String(availability.id_horario) === editButton.dataset.editAvailability));
     return;
   }
-  if (!deleteButton || !window.confirm('¿Eliminar esta disponibilidad? Si tiene inscripciones asociadas, el sistema la conservará para proteger el historial.')) return;
+  if (!deleteButton || !await UI.confirm({ title: '¿Eliminar esta disponibilidad?', message: 'Si tiene inscripciones asociadas, el sistema la conservará para proteger el historial.', confirmText: 'Eliminar', danger: true })) return;
   deleteButton.disabled = true;
   try {
     await request(`/horarios/${deleteButton.dataset.deleteAvailability}`, { method: 'DELETE' });
     await loadAvailabilityManagement();
+    UI.toast('Disponibilidad eliminada.', 'success');
   } catch (error) {
     deleteButton.disabled = false;
-    alert(error.message);
+    UI.toast(error.message, 'error');
   }
 });
 
@@ -239,7 +248,7 @@ courseForm.addEventListener('submit', async (event) => {
     oferta_provisional: document.querySelector('#course-provisional').checked
   };
   const previous = adminCourses.find((course) => String(course.id_curso) === id);
-  if (previous?.oferta_provisional && !payload.oferta_provisional && !window.confirm(`¿Confirmas la oferta y abres inscripciones con precio de ${money.format(payload.precio)}? Revisa también descripción, cupo y duración.`)) return;
+  if (previous?.oferta_provisional && !payload.oferta_provisional && !await UI.confirm({ title: '¿Confirmar la oferta y abrir inscripciones?', message: `El precio será de ${money.format(payload.precio)}. Revisa también descripción, cupo y duración.`, confirmText: 'Abrir inscripciones' })) return;
   saveButton.disabled = true;
   courseFormMessage.textContent = '';
   try {
@@ -315,15 +324,9 @@ async function loadDashboard() {
     document.querySelector('#metric-students').textContent = data.metricas.alumnos;
     document.querySelector('#metric-payments').textContent = data.metricas.pagos_pendientes;
     document.querySelector('#metric-certificates').textContent = data.metricas.constancias_pendientes;
-    document.querySelector('#operations-payments').textContent = data.metricas.pagos_pendientes
-      ? `${data.metricas.pagos_pendientes} pago${data.metricas.pagos_pendientes === 1 ? '' : 's'} por revisar.`
-      : 'No hay pagos pendientes.';
-    document.querySelector('#operations-certificates').textContent = data.metricas.constancias_pendientes
-      ? `${data.metricas.constancias_pendientes} solicitud${data.metricas.constancias_pendientes === 1 ? '' : 'es'} pendiente${data.metricas.constancias_pendientes === 1 ? '' : 's'}.`
-      : 'No hay solicitudes pendientes.';
     message.hidden = true;
     const rows = enrollmentData.inscripciones || [];
-    document.querySelector('#inscription-table').innerHTML = rows.length ? rows.map((item) => `<tr><td>${escapeHtml(item.usuario_nombre)} ${escapeHtml(item.usuario_apellido)}</td><td>${escapeHtml(item.curso_nombre)}</td><td>${new Date(item.fecha_inscripcion).toLocaleDateString('es-MX')}</td><td>${money.format(Number(item.monto_total))}</td><td><span class="badge badge--${['confirmada', 'completada'].includes(item.estado) ? 'success' : item.estado === 'cancelada' ? 'danger' : 'warning'}">${escapeHtml(item.estado)}</span></td><td>${!['cancelada', 'completada'].includes(item.estado) ? `<button class="table-action cancel" data-cancel-inscription="${item.id_inscripcion}">Cancelar</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="6">Aún no hay inscripciones.</td></tr>';
+    document.querySelector('#inscription-table').innerHTML = rows.length ? rows.map((item) => `<tr><td>${escapeHtml(item.usuario_nombre)} ${escapeHtml(item.usuario_apellido)}</td><td>${escapeHtml(item.curso_nombre)}</td><td>${new Date(item.fecha_inscripcion).toLocaleDateString('es-MX')}</td><td>${money.format(Number(item.monto_total))}</td><td><span class="badge badge--${['confirmada', 'completada'].includes(item.estado) ? 'success' : item.estado === 'cancelada' ? 'danger' : 'warning'}">${escapeHtml(label(STATE_LABELS, item.estado))}</span></td><td>${!['cancelada', 'completada'].includes(item.estado) ? `<button class="table-action cancel is-quiet" data-cancel-inscription="${item.id_inscripcion}">Cancelar inscripción</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="6">Aún no hay inscripciones.</td></tr>';
     ListFilters.attach(document.querySelector('#inscription-table'), rows, {map:(item)=>({search:[item.usuario_nombre,item.usuario_apellido,item.curso_nombre,item.alumno_folio,item.alumno_email,item.folio,item.referencia,item.id_inscripcion].filter(Boolean).join(' '),course:item.curso_nombre||'',state:item.estado||'pendiente',method:item.metodo_pago||'',date:String(item.fecha_inscripcion||item.fecha_pago||item.fecha_emision||'').slice(0,10)})});
   } catch (error) { message.hidden = false; message.textContent = error.message; }
 }
@@ -337,13 +340,16 @@ async function loadPendingPayments() {
     paymentMessage.hidden = true;
     document.querySelector('#payment-table').innerHTML = payments.length ? payments.map((payment) => {
       const onlinePayment = payment.metodo_pago === 'mercado_pago';
+      const review = onlinePayment && MP_REVIEW.has(payment.mp_status);
       const details = onlinePayment
-        ? `<small>Estado de Mercado Pago: ${escapeHtml(payment.mp_status || 'en proceso')}. La confirmación se recibe automáticamente.</small>`
+        ? (review
+          ? `<span class="badge badge--danger">Requiere revisión</span><br><small>Mercado Pago: ${escapeHtml(MP_STATUS[payment.mp_status])}. Búscalo en tu cuenta de Mercado Pago con el pago n.º ${escapeHtml(payment.mp_payment_id || '—')} antes de decidir.</small>`
+          : `<small>Mercado Pago: ${escapeHtml(MP_STATUS[payment.mp_status] || 'en proceso')}. Se confirma solo cuando Mercado Pago avisa.</small>`)
         : `<small>${escapeHtml(payment.referencia || 'Sin referencia')}</small>${payment.comprobante_url ? `<br><button class="receipt-button" data-payment-receipt="${payment.id_pago}">Ver comprobante</button>` : '<br><small>Sin archivo adjunto</small>'}`;
       const actions = onlinePayment
-        ? '<small>Esperando verificación segura del proveedor</small>'
+        ? (review ? '<small>Revisión manual en Mercado Pago</small>' : '<small>Automático</small>')
         : `<button class="table-action approve" data-payment="${payment.id_pago}" data-state="completado">Aprobar</button><button class="table-action cancel" data-payment="${payment.id_pago}" data-state="cancelado">Cancelar</button>`;
-      return `<tr><td>${escapeHtml(payment.usuario_nombre)} ${escapeHtml(payment.usuario_apellido)}<br><small>${escapeHtml(payment.folio || '')}</small></td><td>${escapeHtml(payment.curso_nombre)}</td><td>${money.format(Number(payment.monto))}</td><td>${escapeHtml(payment.metodo_pago)}<br>${details}</td><td>${new Date(payment.fecha_pago).toLocaleDateString('es-MX')}</td><td class="action-group">${actions}</td></tr>`;
+      return `<tr${review ? ' class="needs-review"' : ''}><td>${escapeHtml(payment.usuario_nombre)} ${escapeHtml(payment.usuario_apellido)}<br><small>${escapeHtml(payment.folio || '')}</small></td><td>${escapeHtml(payment.curso_nombre)}</td><td>${money.format(Number(payment.monto))}</td><td><strong>${escapeHtml(label(METHOD_LABELS, payment.metodo_pago))}</strong><br>${details}</td><td>${new Date(payment.fecha_pago).toLocaleDateString('es-MX')}</td><td class="action-group">${actions}</td></tr>`;
     }).join('') : '<tr><td colspan="6">No hay pagos pendientes de validación.</td></tr>';
     ListFilters.attach(document.querySelector('#payment-table'), payments, {method:true,map:(item)=>({search:[item.usuario_nombre,item.usuario_apellido,item.curso_nombre,item.alumno_folio,item.alumno_email,item.folio,item.referencia,item.id_inscripcion].filter(Boolean).join(' '),course:item.curso_nombre||'',state:item.estado||'pendiente',method:item.metodo_pago||'',date:String(item.fecha_inscripcion||item.fecha_pago||item.fecha_emision||'').slice(0,10)})});
   } catch (error) { paymentMessage.textContent = error.message; }
@@ -360,7 +366,7 @@ async function loadCertificates() {
       ? `<strong>${pending} solicitud${pending === 1 ? '' : 'es'} lista${pending === 1 ? '' : 's'}</strong> para revisión. Usa <strong>Autorizar y generar PDF</strong> para emitir la constancia.`
       : 'No hay solicitudes pendientes por autorizar. Las constancias autorizadas se pueden descargar desde esta tabla.';
     certificatesMessage.hidden = true;
-    document.querySelector('#certificate-table').innerHTML = certificates.length ? certificates.map((item) => `<tr><td>${escapeHtml(item.usuario_nombre)} ${escapeHtml(item.usuario_apellido)}</td><td>${escapeHtml(item.curso_nombre)}</td><td>${escapeHtml(item.folio)}</td><td>${new Date(item.fecha_emision).toLocaleDateString('es-MX')}</td><td><span class="badge badge--${item.estado === 'autorizada' ? 'success' : item.estado === 'rechazada' ? 'danger' : 'warning'} certificate-status ${item.estado === 'autorizada' ? 'authorized' : item.estado === 'rechazada' ? 'rejected' : ''}">${escapeHtml(item.estado)}</span></td><td class="action-group">${item.estado === 'pendiente' ? `<button class="table-action approve certificate-approve" data-certificate="${item.id_constancia}" data-certificate-action="autorizar">Autorizar y generar PDF</button><button class="table-action cancel" data-certificate="${item.id_constancia}" data-certificate-action="rechazar">Rechazar</button>` : item.estado === 'autorizada' ? `<a class="table-action certificate-download" href="${API_URL}/constancias/${item.id_constancia}/descargar" data-certificate-download="${item.id_constancia}">Descargar PDF</a>` : '<span>Sin acciones</span>'}</td></tr>`).join('') : '<tr><td colspan="6">No hay solicitudes de constancia.</td></tr>';
+    document.querySelector('#certificate-table').innerHTML = certificates.length ? certificates.map((item) => `<tr><td>${escapeHtml(item.usuario_nombre)} ${escapeHtml(item.usuario_apellido)}</td><td>${escapeHtml(item.curso_nombre)}</td><td>${escapeHtml(item.folio)}</td><td>${new Date(item.fecha_emision).toLocaleDateString('es-MX')}</td><td><span class="badge badge--${item.estado === 'autorizada' ? 'success' : item.estado === 'rechazada' ? 'danger' : 'warning'} certificate-status ${item.estado === 'autorizada' ? 'authorized' : item.estado === 'rechazada' ? 'rejected' : ''}">${escapeHtml(label(STATE_LABELS, item.estado))}</span></td><td class="action-group">${item.estado === 'pendiente' ? `<button class="table-action approve certificate-approve" data-certificate="${item.id_constancia}" data-certificate-action="autorizar">Autorizar y generar PDF</button><button class="table-action cancel" data-certificate="${item.id_constancia}" data-certificate-action="rechazar">Rechazar</button>` : item.estado === 'autorizada' ? `<a class="table-action certificate-download" href="${API_URL}/constancias/${item.id_constancia}/descargar" data-certificate-download="${item.id_constancia}">Descargar PDF</a>` : '<span>Sin acciones</span>'}</td></tr>`).join('') : '<tr><td colspan="6">No hay solicitudes de constancia.</td></tr>';
     ListFilters.attach(document.querySelector('#certificate-table'), certificates, {map:(item)=>({search:[item.usuario_nombre,item.usuario_apellido,item.curso_nombre,item.alumno_folio,item.alumno_email,item.folio,item.referencia,item.id_inscripcion].filter(Boolean).join(' '),course:item.curso_nombre||'',state:item.estado||'pendiente',method:item.metodo_pago||'',date:String(item.fecha_inscripcion||item.fecha_pago||item.fecha_emision||'').slice(0,10)})});
   } catch (error) {
     certificatesMessage.hidden = false;
@@ -377,17 +383,23 @@ document.querySelector('#payment-table').addEventListener('click', async (event)
       const receiptUrl = URL.createObjectURL(await response.blob());
       window.open(receiptUrl, '_blank', 'noopener');
       setTimeout(() => URL.revokeObjectURL(receiptUrl), 60000);
-    } catch (error) { alert(error.message); }
+    } catch (error) { UI.toast(error.message, 'error'); }
     return;
   }
   const button = event.target.closest('[data-payment]');
-  if (!button || !window.confirm(button.dataset.state === 'completado' ? '¿Revisaste el comprobante y cotejaste el monto con el pago recibido en YES EMS? Confirma solo si ambos coinciden.' : '¿Deseas cancelar este pago? Informa al docente qué debe corregir.')) return;
+  if (!button) return;
+  const approving = button.dataset.state === 'completado';
+  const confirmed = await UI.confirm(approving
+    ? { title: '¿Validar este pago?', message: '¿Revisaste el comprobante y cotejaste el monto con el pago recibido en YES EMS? Confirma solo si ambos coinciden.', confirmText: 'Validar pago' }
+    : { title: '¿Cancelar este pago?', message: 'Informa al docente qué debe corregir.', confirmText: 'Cancelar pago', cancelText: 'Volver', danger: true });
+  if (!confirmed) return;
   button.disabled = true;
   try {
     await request(`/administradores/pagos/${button.dataset.payment}/validar`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: button.dataset.state }) });
     loadDashboard(); loadPendingPayments();
     document.dispatchEvent(new Event('yesems:admin-data-changed'));
-  } catch (error) { button.disabled = false; alert(error.message); }
+    UI.toast(approving ? 'Pago validado.' : 'Pago cancelado.', 'success');
+  } catch (error) { button.disabled = false; UI.toast(error.message, 'error'); }
 });
 
 document.querySelector('#certificate-table').addEventListener('click', async (event) => {
@@ -399,27 +411,34 @@ document.querySelector('#certificate-table').addEventListener('click', async (ev
       const response = await fetch(downloadLink.href, { headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) { const data = await response.json(); throw new Error(data.mensaje || 'No se pudo descargar la constancia.'); }
       const blob = await response.blob(); const url = URL.createObjectURL(blob); const download = document.createElement('a'); download.href = url; download.download = 'constancia.pdf'; download.click(); URL.revokeObjectURL(url);
-    } catch (error) { alert(error.message); }
+    } catch (error) { UI.toast(error.message, 'error'); }
     return;
   }
-  if (!actionButton || !window.confirm(`¿Deseas ${actionButton.dataset.certificateAction === 'autorizar' ? 'autorizar y generar' : 'rechazar'} esta constancia?`)) return;
+  if (!actionButton) return;
+  const authorizing = actionButton.dataset.certificateAction === 'autorizar';
+  const confirmed = await UI.confirm(authorizing
+    ? { title: '¿Autorizar esta constancia?', message: 'Se generará el documento y el docente podrá descargarlo.', confirmText: 'Autorizar y generar' }
+    : { title: '¿Rechazar esta constancia?', confirmText: 'Rechazar', cancelText: 'Volver', danger: true });
+  if (!confirmed) return;
   actionButton.disabled = true;
   try {
     await request(`/constancias/${actionButton.dataset.certificate}/${actionButton.dataset.certificateAction}`, { method: 'PATCH' });
     loadCertificates();
     loadDashboard();
-  } catch (error) { actionButton.disabled = false; alert(error.message); }
+    UI.toast(authorizing ? 'Constancia autorizada y generada.' : 'Constancia rechazada.', 'success');
+  } catch (error) { actionButton.disabled = false; UI.toast(error.message, 'error'); }
 });
 
 document.querySelector('#inscription-table').addEventListener('click', async (event) => {
   const button = event.target.closest('[data-cancel-inscription]');
-  if (!button || !window.confirm('¿Cancelar esta inscripción? El docente no será eliminado; se conservará su historial.')) return;
+  if (!button || !await UI.confirm({ title: '¿Cancelar esta inscripción?', message: 'El docente no será eliminado; se conservará su historial.', confirmText: 'Cancelar inscripción', cancelText: 'Volver', danger: true })) return;
   button.disabled = true;
   try {
     await request(`/administradores/inscripciones/${button.dataset.cancelInscription}/cancelar`, { method: 'PATCH' });
     loadDashboard(); loadPendingPayments();
     document.dispatchEvent(new Event('yesems:admin-data-changed'));
-  } catch (error) { button.disabled = false; alert(error.message); }
+    UI.toast('Inscripción cancelada.', 'success');
+  } catch (error) { button.disabled = false; UI.toast(error.message, 'error'); }
 });
 
 document.querySelector('#logout-button').addEventListener('click', () => { localStorage.removeItem('yesems_admin_token'); localStorage.removeItem('yesems_administrador'); window.location.href = './admin-login.html'; });

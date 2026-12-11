@@ -1,60 +1,38 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
-    <link rel="stylesheet" href="./tokens.css">
+    <link rel="stylesheet" href="./tokens.css"><link rel="stylesheet" href="./ui-feedback.css"><script src="./ui-feedback.js"></script>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>YES EMS | Administrar aula virtual</title>
   <link rel="icon" href="./assets/yesems-logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin-footer.css"><link rel="stylesheet" href="./admin-aula.css"><link rel="stylesheet" href="./aula-progress.css"><link rel="stylesheet" href="./system-header.css"><link rel="stylesheet" href="./aula-materials.css"><link rel="stylesheet" href="./aula-redesign.css?v=2">
-  <script src="./aula.js?v=4" defer></script>
+  <link rel="stylesheet" href="./admin-footer.css"><link rel="stylesheet" href="./system-header.css"><link rel="stylesheet" href="./aula-builder.css">
+  <script src="./aula-builder.js" defer></script>
 </head>
-<body data-admin="true" class="aula-admin">
+<body class="builder-body">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="aula-topbar system-topbar system-topbar--admin">
     <a class="aula-brand system-brand" href="./admin.html"><img src="./assets/yesems-logo.png" alt="YES EMS" width="1254" height="1254"><span class="system-brand-copy"><strong>Administración</strong><small>Aula virtual y contenidos</small></span></a>
     <nav class="system-actions" aria-label="Navegación administrativa"><a class="back system-action system-action--primary system-keep-mobile" href="./admin.html">← Panel administrativo</a></nav>
   </header>
-  <main id="contenido" class="aula-main">
-    <nav class="aula-breadcrumb" aria-label="Ubicación"><a href="./admin.html">Administración</a><span aria-hidden="true">/</span><span aria-current="page">Aula virtual</span></nav>
-    <header class="aula-hero">
-      <div><p class="eyebrow">ENSEÑAR ES TRANSFORMAR</p><h1>Tu aula, lista para aprender.</h1><p>Organiza los módulos y materiales de cada curso. Acompaña a tus alumnos con todo lo que necesitan, en un mismo lugar.</p><span class="hero-label">Aula virtual · Gestión de contenido</span></div>
-      <div class="hero-illustration" aria-hidden="true"><svg viewBox="0 0 180 160" fill="none"><rect x="22" y="24" width="128" height="100" rx="12" fill="white" fill-opacity=".1" stroke="white" stroke-opacity=".35"/><path d="M40 49c18-6 32-2 46 6v55c-14-8-28-12-46-6V49Z" fill="#fff"/><path d="M86 55c14-8 28-12 46-6v55c-18-6-32-2-46 6V55Z" fill="#d5e9ef"/><path d="M52 65l22 5m-22 8 22 5m25-13 20-5m-20 18 20-5" stroke="#176b87" stroke-width="3" stroke-linecap="round"/><circle cx="140" cy="118" r="22" fill="#f5b942"/><path d="m130 118 7 7 13-15" stroke="#0d3d59" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Conocimiento que conecta.</span></div>
-    </header>
-    <p id="feedback" role="status" aria-live="polite"></p>
-    <a id="login" class="primary-link" href="./admin-login.html" hidden>Iniciar sesión como administrador</a>
-    <div id="workspace" hidden>
-      <section class="course-picker" aria-labelledby="picker-title">
-        <div><p class="eyebrow">TU ESPACIO DE TRABAJO</p><h2 id="picker-title">¿Qué curso vamos a preparar?</h2><p class="hint">Selecciona un curso para consultar y organizar su contenido.</p></div>
-        <div class="course-controls"><label for="courses">Curso<select id="courses"><option value="">Selecciona un curso</option></select></label><button id="refresh" type="button">↻ Actualizar aula</button></div>
-      </section>
-      <section id="aula-start" class="aula-guide" aria-labelledby="guide-title">
-        <p class="eyebrow">PASO A PASO</p><h2 id="guide-title">Del primer módulo al aprendizaje.</h2><p class="hint">Elige un curso arriba para comenzar.</p>
-        <ol><li><span>01</span><div><h3>Crea tus módulos</h3><p>Divide el curso en temas y añade una descripción para orientar a tus alumnos.</p></div></li><li><span>02</span><div><h3>Prepara la ficha pública</h3><p>Sube imágenes de presentación para que cualquier visitante conozca el curso.</p></div></li><li><span>03</span><div><h3>Publica los materiales</h3><p>Los PDF y las imágenes privadas de cada módulo estarán disponibles para alumnos autorizados.</p></div></li></ol>
-      </section>
-      <section id="course-overview" class="course-overview" hidden aria-labelledby="course-title">
-        <div><p class="eyebrow">CONTENIDO DEL CURSO</p><h2 id="course-title"></h2><p id="course-mode" class="hint"></p></div>
-        <dl class="aula-counts"><div><dt>Módulos</dt><dd id="module-count">0</dd></div><div><dt>Publicados</dt><dd id="published-count">0</dd></div><div><dt>Materiales</dt><dd id="document-count">0</dd></div></dl>
-      </section>
-      <section id="public-gallery-admin" class="public-gallery-admin" hidden aria-labelledby="public-gallery-title">
-        <div><p class="eyebrow">VISTA PREVIA PÚBLICA</p><h2 id="public-gallery-title">Imágenes del catálogo</h2><p class="hint">Estas imágenes serán visibles para cualquier visitante al abrir la ficha del curso. No subas aquí PDF ni material reservado a alumnos.</p></div>
-        <form id="public-gallery-form" class="upload-form" novalidate>
-          <label for="public-gallery-file">Imagen JPG, PNG o WebP (máximo 5 MB)<input id="public-gallery-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required></label>
-          <label for="public-gallery-name">Nombre de la imagen<input id="public-gallery-name" maxlength="150" required placeholder="Ej. Proyecto final de impresión 3D"></label>
-          <button type="submit">Publicar imagen</button>
-          <p id="public-gallery-status" class="upload-status" role="status" aria-live="polite" hidden></p>
-        </form>
-        <div id="public-gallery-list" class="public-gallery-list" aria-live="polite"></div>
-      </section>
-      <div class="aula-work-grid">
-        <section id="editor" class="editor-card" hidden aria-labelledby="editor-title">
-          <p class="eyebrow">ORGANIZA EL APRENDIZAJE</p><h2 id="editor-title">Nuevo módulo</h2><p class="hint" id="editor-help">Añade un tema al curso. Se guardará como borrador. Después podrás subir un PDF principal y relacionar sus apoyos.</p>
-          <form id="module-form"><fieldset id="fields"><label for="title">Título del módulo<input id="title" maxlength="150" placeholder="Ej. Introducción al curso" required></label><label for="description">Descripción <span class="optional">(opcional)</span><textarea id="description" maxlength="2000" placeholder="¿Qué aprenderán tus alumnos en este módulo?"></textarea></label><div class="editor-actions"><button type="submit">Guardar módulo</button><button type="button" id="cancel">Cancelar edición</button></div></fieldset></form>
-          <div class="publication-note"><strong>Tú decides cuándo compartirlo</strong><p>Las imágenes y documentos de cada módulo solo se muestran a alumnos autorizados cuando lo publicas. Para la ficha que ve cualquier visitante, usa «Imágenes del catálogo» arriba.</p></div>
-        </section>
-        <div class="module-column"><div id="module-toolbar" class="module-toolbar" hidden><h2>Módulos y materiales</h2><button id="history-toggle" type="button" aria-expanded="false" aria-controls="history">Ver historial de documentos</button></div><section id="history" hidden aria-label="Historial de documentos" aria-live="polite"></section><div id="modules"></div></div>
+  <main id="contenido" class="builder-main">
+    <section class="builder-head" aria-labelledby="builder-title">
+      <div>
+        <p class="builder-eyebrow">PANEL ADMIN · CONSTRUCTOR DE CURSO</p>
+        <h1 id="builder-title">Aula virtual</h1>
+        <p class="builder-hint">Organiza cada curso en módulos con videos, material de apoyo y su examen. El alumno avanza en orden y obtiene su constancia al aprobar el examen final.</p>
       </div>
+      <div class="builder-picker">
+        <label for="courses">Curso<select id="courses"><option value="">Selecciona un curso</option></select></label>
+        <span id="course-status" class="builder-chip" hidden></span>
+      </div>
+    </section>
+    <p id="feedback" class="builder-feedback" role="status" aria-live="polite"></p>
+    <a id="login" class="builder-button" href="./admin-login.html" hidden>Iniciar sesión como administrador</a>
+    <div id="workspace" class="builder-layout" hidden>
+      <nav id="tree" class="builder-tree" aria-label="Estructura del curso"></nav>
+      <section id="panel" class="builder-panel" tabindex="-1" aria-live="polite"></section>
     </div>
   </main>
   <footer class="admin-footer">
