@@ -38,11 +38,20 @@ const PRESETS = {
     satellites: [
       ['knot', BRAND.lime, [-3.15, -0.3, 0.3], 0.9],
       ['box', BRAND.white, [2.65, 3.75, -0.3], 0.6],
-      ['sphere', BRAND.sky, [3.05, -2.1, 0.4], 0.75],
+      ['sphere', BRAND.sky, [2.75, -2.2, 0.4], 0.75],
       ['octa', BRAND.yellow, [-2.75, -3.05, 0.5], 1.1],
-      ['dot', BRAND.lime, [-0.6, 3.85, 0.6], 1.4],
-      ['cube', BRAND.sky, [0.9, -3.95, 0.8], 1.25],
+      ['dot', BRAND.lime, [0.4, 4.2, 0.6], 1.4],
+      ['cube', BRAND.sky, [-1.7, -4.0, 0.8], 1.25],
     ],
+    // En celular el lienzo es una franja ancha arriba de la tarjeta: las figuras se agrupan.
+    wide: {
+      camera: 7.6,
+      coreScale: 1.9,
+      orbitScale: 0.58,
+      core: [0, 0, 0],
+      orbit: [0, 0, 0],
+      satellites: [[-2.55, 0.95, -0.6], [2.6, 1.0, -0.3], [2.15, -1.25, 0.5], [-2.1, -1.2, 0.35], [-0.9, 1.75, 0.8], [0.95, -1.8, 0.9]],
+    },
   },
 };
 
@@ -107,7 +116,7 @@ function buildScene(scene, preset) {
 }
 
 function mount(canvas) {
-  const preset = PRESETS[canvas.dataset.scene3d] || PRESETS.admin;
+  const preset = PRESETS[canvas.getAttribute('data-scene-3d')] || PRESETS.admin;
   const host = canvas.parentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let renderer;
@@ -138,13 +147,33 @@ function mount(canvas) {
   let visible = true;
   let frame = 0;
 
+  // Cambia entre la distribución principal y la de franja ancha (celular) sin recrear la escena.
+  function applyLayout(wide) {
+    const { core, ring, ring2, satellites } = parts;
+    const layout = wide || { camera: preset.camera, coreScale: 1, orbitScale: 1, core: preset.core.pos, orbit: preset.orbit.pos, satellites: preset.satellites.map((item) => item[2]) };
+    camera.position.z = layout.camera;
+    core.position.set(...layout.core);
+    ring.position.set(...layout.core);
+    core.scale.setScalar(layout.coreScale);
+    ring.scale.setScalar(layout.coreScale);
+    ring2.position.set(...layout.orbit);
+    ring2.scale.setScalar(layout.orbitScale);
+    satellites.forEach((item, index) => {
+      const [x, y, z] = layout.satellites[index];
+      item.mesh.position.set(x, y, z);
+      item.base = y;
+    });
+  }
+
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
+    const aspect = width / height;
+    camera.aspect = aspect;
+    if (preset.wide) applyLayout(aspect >= 1.2 ? preset.wide : null);
     // En pantallas angostas se aleja la cámara para que las figuras quepan.
-    camera.position.z = width / height < 1.2 ? (preset.narrowCamera ?? preset.camera * 1.42) : preset.camera;
+    else camera.position.z = aspect < 1.2 ? preset.camera * 1.42 : preset.camera;
     camera.updateProjectionMatrix();
   }
 

@@ -12,8 +12,10 @@
   box-shadow: 0 40px 80px -30px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 60%);
 }
 
+/* En celular la tarjeta ocupa todo el ancho: las figuras van en una franja arriba de ella. */
 @media (max-width: 700px) {
-  .docencia-3d { inset: -60px -40px; width: calc(100% + 80px); height: calc(100% + 120px); }
+  .docencia-stage { padding-top: 200px; }
+  .docencia-3d { inset: 0 -24px auto; width: calc(100% + 48px); height: 220px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .docencia-3d { transition: none; }

@@ -11783,8 +11783,8 @@ var ec = {
 				"sphere",
 				ec.sky,
 				[
-					3.05,
-					-2.1,
+					2.75,
+					-2.2,
 					.4
 				],
 				.75
@@ -11803,8 +11803,8 @@ var ec = {
 				"dot",
 				ec.lime,
 				[
-					-.6,
-					3.85,
+					.4,
+					4.2,
 					.6
 				],
 				1.4
@@ -11813,13 +11813,60 @@ var ec = {
 				"cube",
 				ec.sky,
 				[
-					.9,
-					-3.95,
+					-1.7,
+					-4,
 					.8
 				],
 				1.25
 			]
-		]
+		],
+		wide: {
+			camera: 7.6,
+			coreScale: 1.9,
+			orbitScale: .58,
+			core: [
+				0,
+				0,
+				0
+			],
+			orbit: [
+				0,
+				0,
+				0
+			],
+			satellites: [
+				[
+					-2.55,
+					.95,
+					-.6
+				],
+				[
+					2.6,
+					1,
+					-.3
+				],
+				[
+					2.15,
+					-1.25,
+					.5
+				],
+				[
+					-2.1,
+					-1.2,
+					.35
+				],
+				[
+					-.9,
+					1.75,
+					.8
+				],
+				[
+					.95,
+					-1.8,
+					.9
+				]
+			]
+		}
 	}
 }, nc = {
 	knot: (e) => new Fn(new vr(.34, .11, 160, 24), ic(e, { metalness: .45 })),
@@ -11909,7 +11956,7 @@ function ac(e, t) {
 	};
 }
 function oc(e) {
-	let t = tc[e.dataset.scene3d] || tc.admin, n = e.parentElement, r = matchMedia("(prefers-reduced-motion: reduce)"), i;
+	let t = tc[e.getAttribute("data-scene-3d")] || tc.admin, n = e.parentElement, r = matchMedia("(prefers-reduced-motion: reduce)"), i;
 	try {
 		i = new Js({
 			canvas: e,
@@ -11938,28 +11985,45 @@ function oc(e) {
 		tx: 0,
 		ty: 0
 	}, m = !0, h = 0;
-	function g() {
-		let { width: n, height: r } = e.getBoundingClientRect();
-		n && r && (i.setSize(n, r, !1), s.aspect = n / r, s.position.z = n / r < 1.2 ? t.narrowCamera ?? t.camera * 1.42 : t.camera, s.updateProjectionMatrix());
+	function g(e) {
+		let { core: n, ring: r, ring2: i, satellites: a } = d, o = e || {
+			camera: t.camera,
+			coreScale: 1,
+			orbitScale: 1,
+			core: t.core.pos,
+			orbit: t.orbit.pos,
+			satellites: t.satellites.map((e) => e[2])
+		};
+		s.position.z = o.camera, n.position.set(...o.core), r.position.set(...o.core), n.scale.setScalar(o.coreScale), r.scale.setScalar(o.coreScale), i.position.set(...o.orbit), i.scale.setScalar(o.orbitScale), a.forEach((e, t) => {
+			let [n, r, i] = o.satellites[t];
+			e.mesh.position.set(n, r, i), e.base = r;
+		});
 	}
 	function _() {
+		let { width: n, height: r } = e.getBoundingClientRect();
+		if (!n || !r) return;
+		i.setSize(n, r, !1);
+		let a = n / r;
+		s.aspect = a, t.wide ? g(a >= 1.2 ? t.wide : null) : s.position.z = a < 1.2 ? t.camera * 1.42 : t.camera, s.updateProjectionMatrix();
+	}
+	function v() {
 		let e = f.getElapsedTime(), { world: t, core: n, ring: r, ring2: o, satellites: c, dust: l } = d;
 		p.x += (p.tx - p.x) * .05, p.y += (p.ty - p.y) * .05, t.rotation.y = p.x * .35 + Math.sin(e * .15) * .12, t.rotation.x = p.y * .22, n.rotation.set(e * .25, e * .35, 0), r.rotation.z = .35 + e * .2, o.rotation.z = -e * .12, c.forEach((t) => {
 			t.mesh.position.y = t.base + Math.sin(e * t.speed + t.phase) * .18, t.mesh.rotation.x = e * t.speed * .6, t.mesh.rotation.y = e * t.speed * .8;
 		}), l.rotation.y = e * .02, i.render(a, s);
 	}
-	function v() {
-		h = 0, !(!m || document.hidden || r.matches) && (_(), h = requestAnimationFrame(v));
-	}
 	function y() {
-		h ||= requestAnimationFrame(v);
+		h = 0, !(!m || document.hidden || r.matches) && (v(), h = requestAnimationFrame(y));
+	}
+	function b() {
+		h ||= requestAnimationFrame(y);
 	}
 	new ResizeObserver(() => {
-		g(), (r.matches || !m) && _();
+		_(), (r.matches || !m) && v();
 	}).observe(e), new IntersectionObserver(([e]) => {
-		m = e.isIntersecting, m && y();
-	}).observe(n), document.addEventListener("visibilitychange", y), r.addEventListener("change", () => {
-		_(), y();
+		m = e.isIntersecting, m && b();
+	}).observe(n), document.addEventListener("visibilitychange", b), r.addEventListener("change", () => {
+		v(), b();
 	}), n.addEventListener("pointermove", (e) => {
 		let t = n.getBoundingClientRect();
 		p.tx = ((e.clientX - t.left) / t.width - .5) * 2, p.ty = ((e.clientY - t.top) / t.height - .5) * 2;
@@ -11967,7 +12031,7 @@ function oc(e) {
 		p.tx = 0, p.ty = 0;
 	}), e.addEventListener("webglcontextlost", (t) => {
 		t.preventDefault(), cancelAnimationFrame(h), e.hidden = !0;
-	}), g(), _(), e.classList.add("is-ready"), y();
+	}), _(), v(), e.classList.add("is-ready"), b();
 }
 var sc = document.querySelectorAll("[data-scene-3d]");
 rc() ? sc.forEach(oc) : sc.forEach((e) => e.remove());
