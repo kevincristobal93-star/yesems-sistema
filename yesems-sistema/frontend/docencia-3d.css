@@ -1,0 +1,20 @@
+/* Escena 3D alrededor de la tarjeta «2027» en la portada de cursos (vendor/scene-3d.js). */
+.docencia-stage { position: relative; isolation: isolate; }
+.docencia-stage > .docencia-pass { z-index: 1; }
+.docencia-3d {
+  position: absolute; z-index: 0; inset: -90px -110px; width: calc(100% + 220px); height: calc(100% + 180px);
+  pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease);
+}
+.docencia-3d.is-ready { opacity: 1; }
+
+/* Profundidad extra para que la tarjeta parezca flotar entre las figuras. */
+.docencia-stage > .docencia-pass {
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 60%);
+}
+
+@media (max-width: 700px) {
+  .docencia-3d { inset: -60px -40px; width: calc(100% + 80px); height: calc(100% + 120px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docencia-3d { transition: none; }
+}

@@ -11637,15 +11637,208 @@ function $s(e) {
 	});
 }
 //#endregion
-//#region src/admin-3d.js
+//#region src/scene-3d.js
 var ec = {
 	gold: 16103746,
 	sky: 2397607,
 	blue: 1534855,
 	mint: 12971944,
-	white: 16054523
+	white: 16054523,
+	lime: 12906144,
+	yellow: 16111452,
+	teal: 1200205
+}, tc = {
+	admin: {
+		camera: 7.4,
+		core: {
+			size: 1.05,
+			pos: [
+				0,
+				0,
+				0
+			],
+			color: ec.gold
+		},
+		ring: {
+			radius: 1.75,
+			color: ec.mint
+		},
+		orbit: {
+			radius: 2.15,
+			pos: [
+				0,
+				0,
+				0
+			]
+		},
+		satellites: [
+			[
+				"knot",
+				ec.sky,
+				[
+					-2.55,
+					.95,
+					-.6
+				],
+				.9
+			],
+			[
+				"box",
+				ec.white,
+				[
+					2.6,
+					1,
+					-.3
+				],
+				.6
+			],
+			[
+				"sphere",
+				ec.blue,
+				[
+					2.15,
+					-1.25,
+					.5
+				],
+				.75
+			],
+			[
+				"octa",
+				ec.gold,
+				[
+					-2.1,
+					-1.2,
+					.35
+				],
+				1.1
+			],
+			[
+				"dot",
+				ec.mint,
+				[
+					-.9,
+					1.75,
+					.8
+				],
+				1.4
+			],
+			[
+				"cube",
+				ec.sky,
+				[
+					.95,
+					-1.8,
+					.9
+				],
+				1.25
+			]
+		]
+	},
+	docencia: {
+		camera: 12,
+		narrowCamera: 12,
+		core: {
+			size: .55,
+			pos: [
+				-3.05,
+				2.35,
+				0
+			],
+			color: ec.yellow
+		},
+		ring: {
+			radius: .9,
+			color: ec.lime
+		},
+		orbit: {
+			radius: 3.7,
+			pos: [
+				0,
+				0,
+				-1.5
+			]
+		},
+		satellites: [
+			[
+				"knot",
+				ec.lime,
+				[
+					-3.15,
+					-.3,
+					.3
+				],
+				.9
+			],
+			[
+				"box",
+				ec.white,
+				[
+					2.65,
+					3.75,
+					-.3
+				],
+				.6
+			],
+			[
+				"sphere",
+				ec.sky,
+				[
+					3.05,
+					-2.1,
+					.4
+				],
+				.75
+			],
+			[
+				"octa",
+				ec.yellow,
+				[
+					-2.75,
+					-3.05,
+					.5
+				],
+				1.1
+			],
+			[
+				"dot",
+				ec.lime,
+				[
+					-.6,
+					3.85,
+					.6
+				],
+				1.4
+			],
+			[
+				"cube",
+				ec.sky,
+				[
+					.9,
+					-3.95,
+					.8
+				],
+				1.25
+			]
+		]
+	}
+}, nc = {
+	knot: (e) => new Fn(new vr(.34, .11, 160, 24), ic(e, { metalness: .45 })),
+	box: (e) => new Fn(new Zs(.72, .72, .72, 6, .14), ic(e, {
+		roughness: .18,
+		metalness: .05
+	})),
+	sphere: (e) => new Fn(new gr(.42, 48, 48), ic(e, {
+		metalness: .55,
+		roughness: .15
+	})),
+	octa: (e) => new Fn(new mr(.38, 0), ic(e, {
+		metalness: .7,
+		flatShading: !0
+	})),
+	dot: (e) => new Fn(new gr(.16, 32, 32), ic(e, { metalness: .3 })),
+	cube: (e) => new Fn(new Zs(.3, .3, .3, 4, .07), ic(e, { metalness: .5 }))
 };
-function tc() {
+function rc() {
 	try {
 		let e = document.createElement("canvas");
 		return !!(window.WebGL2RenderingContext && e.getContext("webgl2"));
@@ -11653,7 +11846,7 @@ function tc() {
 		return !1;
 	}
 }
-function nc(e, t = {}) {
+function ic(e, t = {}) {
 	return new Ar({
 		color: e,
 		roughness: .28,
@@ -11663,120 +11856,62 @@ function nc(e, t = {}) {
 		...t
 	});
 }
-function rc(e) {
-	let t = new ct();
-	e.add(t);
-	let n = new Fn(new pr(1.05, 0), nc(ec.gold, {
+function ac(e, t) {
+	let n = new ct();
+	e.add(n);
+	let r = new Fn(new pr(t.core.size, 0), ic(t.core.color, {
 		metalness: .65,
 		roughness: .22,
 		flatShading: !0
-	})), r = new Fn(new _r(1.75, .045, 24, 160), nc(ec.mint, {
+	}));
+	r.position.set(...t.core.pos);
+	let i = new Fn(new _r(t.ring.radius, .045, 24, 160), ic(t.ring.color, {
 		metalness: .8,
 		roughness: .18
 	}));
-	r.rotation.set(1.15, .2, .35);
-	let i = new Fn(new _r(2.15, .02, 16, 160), nc(ec.white, {
+	i.position.set(...t.core.pos), i.rotation.set(1.15, .2, .35);
+	let a = new Fn(new _r(t.orbit.radius, .02, 16, 160), ic(ec.white, {
 		metalness: .9,
 		roughness: .25,
 		transparent: !0,
 		opacity: .55
 	}));
-	i.rotation.set(1.5, -.5, 0), t.add(n, r, i);
-	let a = [
-		{
-			mesh: new Fn(new vr(.34, .11, 160, 24), nc(ec.sky, { metalness: .45 })),
-			pos: [
-				-2.55,
-				.95,
-				-.6
-			],
-			speed: .9
-		},
-		{
-			mesh: new Fn(new Zs(.72, .72, .72, 6, .14), nc(ec.white, {
-				roughness: .18,
-				metalness: .05
-			})),
-			pos: [
-				2.6,
-				1,
-				-.3
-			],
-			speed: .6
-		},
-		{
-			mesh: new Fn(new gr(.42, 48, 48), nc(ec.blue, {
-				metalness: .55,
-				roughness: .15
-			})),
-			pos: [
-				2.15,
-				-1.25,
-				.5
-			],
-			speed: .75
-		},
-		{
-			mesh: new Fn(new mr(.38, 0), nc(ec.gold, {
-				metalness: .7,
-				flatShading: !0
-			})),
-			pos: [
-				-2.1,
-				-1.2,
-				.35
-			],
-			speed: 1.1
-		},
-		{
-			mesh: new Fn(new gr(.16, 32, 32), nc(ec.mint, { metalness: .3 })),
-			pos: [
-				-.9,
-				1.75,
-				.8
-			],
-			speed: 1.4
-		},
-		{
-			mesh: new Fn(new Zs(.3, .3, .3, 4, .07), nc(ec.sky, { metalness: .5 })),
-			pos: [
-				.95,
-				-1.8,
-				.9
-			],
-			speed: 1.25
-		}
-	];
-	a.forEach((e, n) => {
-		e.mesh.position.set(...e.pos), e.base = e.pos[1], e.phase = n * 1.3, t.add(e.mesh);
-	});
-	let o = [];
+	a.position.set(...t.orbit.pos), a.rotation.set(1.5, -.5, 0), n.add(r, i, a);
+	let o = t.satellites.map(([e, t, r, i], a) => {
+		let o = nc[e](t);
+		return o.position.set(...r), n.add(o), {
+			mesh: o,
+			base: r[1],
+			phase: a * 1.3,
+			speed: i
+		};
+	}), s = [];
 	for (let e = 0; e < 220; e += 1) {
 		let e = 2.4 + Math.random() * 3.2, t = Math.random() * Math.PI * 2, n = Math.acos(2 * Math.random() - 1);
-		o.push(e * Math.sin(n) * Math.cos(t), e * Math.sin(n) * Math.sin(t) * .6, e * Math.cos(n) - 1.5);
+		s.push(e * Math.sin(n) * Math.cos(t), e * Math.sin(n) * Math.sin(t) * .6, e * Math.cos(n) - 1.5);
 	}
-	let s = new dn();
-	s.setAttribute("position", new Qt(o, 3));
-	let c = new ar(s, new er({
+	let c = new dn();
+	c.setAttribute("position", new Qt(s, 3));
+	let l = new ar(c, new er({
 		color: 13625840,
 		size: .03,
 		transparent: !0,
 		opacity: .7,
 		depthWrite: !1
 	}));
-	return t.add(c), {
-		world: t,
-		core: n,
-		ring: r,
-		ring2: i,
-		satellites: a,
-		dust: c
+	return n.add(l), {
+		world: n,
+		core: r,
+		ring: i,
+		ring2: a,
+		satellites: o,
+		dust: l
 	};
 }
-function ic(e) {
-	let t = e.parentElement, n = matchMedia("(prefers-reduced-motion: reduce)"), r;
+function oc(e) {
+	let t = tc[e.dataset.scene3d] || tc.admin, n = e.parentElement, r = matchMedia("(prefers-reduced-motion: reduce)"), i;
 	try {
-		r = new Js({
+		i = new Js({
 			canvas: e,
 			antialias: !0,
 			alpha: !0,
@@ -11786,54 +11921,54 @@ function ic(e) {
 		e.remove();
 		return;
 	}
-	r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)), r.outputColorSpace = k, r.toneMapping = 4, r.toneMappingExposure = 1.2;
-	let i = new gt(), a = new ia(r);
-	i.environment = a.fromScene(new Qs(), .04).texture, a.dispose();
-	let o = new fi(38, 1, .1, 50);
-	o.position.set(0, 0, 7.4), i.add(new vi(16777215, .35));
-	let s = new _i(16777215, 2.2);
-	s.position.set(3, 4, 5), i.add(s);
-	let c = new mi(new Z(ec.sky), 30, 20);
-	c.position.set(-4, -2, 2), i.add(c);
-	let l = new mi(new Z(ec.gold), 18, 15);
-	l.position.set(3, -3, 3), i.add(l);
-	let u = rc(i), d = new Fi(), f = {
+	i.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)), i.outputColorSpace = k, i.toneMapping = 4, i.toneMappingExposure = 1.2;
+	let a = new gt(), o = new ia(i);
+	a.environment = o.fromScene(new Qs(), .04).texture, o.dispose();
+	let s = new fi(38, 1, .1, 50);
+	s.position.set(0, 0, t.camera), a.add(new vi(16777215, .35));
+	let c = new _i(16777215, 2.2);
+	c.position.set(3, 4, 5), a.add(c);
+	let l = new mi(new Z(ec.sky), 30, 20);
+	l.position.set(-4, -2, 2), a.add(l);
+	let u = new mi(new Z(ec.gold), 18, 15);
+	u.position.set(3, -3, 3), a.add(u);
+	let d = ac(a, t), f = new Fi(), p = {
 		x: 0,
 		y: 0,
 		tx: 0,
 		ty: 0
-	}, p = !0, m = 0;
-	function h() {
-		let { width: t, height: n } = e.getBoundingClientRect();
-		t && n && (r.setSize(t, n, !1), o.aspect = t / n, o.position.z = t / n < 1.2 ? 10.5 : 7.4, o.updateProjectionMatrix());
-	}
+	}, m = !0, h = 0;
 	function g() {
-		let e = d.getElapsedTime(), { world: t, core: n, ring: a, ring2: s, satellites: c, dust: l } = u;
-		f.x += (f.tx - f.x) * .05, f.y += (f.ty - f.y) * .05, t.rotation.y = f.x * .35 + Math.sin(e * .15) * .12, t.rotation.x = f.y * .22, n.rotation.set(e * .25, e * .35, 0), a.rotation.z = .35 + e * .2, s.rotation.z = -e * .12, c.forEach((t) => {
-			t.mesh.position.y = t.base + Math.sin(e * t.speed + t.phase) * .18, t.mesh.rotation.x = e * t.speed * .6, t.mesh.rotation.y = e * t.speed * .8;
-		}), l.rotation.y = e * .02, r.render(i, o);
+		let { width: n, height: r } = e.getBoundingClientRect();
+		n && r && (i.setSize(n, r, !1), s.aspect = n / r, s.position.z = n / r < 1.2 ? t.narrowCamera ?? t.camera * 1.42 : t.camera, s.updateProjectionMatrix());
 	}
 	function _() {
-		m = 0, !(!p || document.hidden || n.matches) && (g(), m = requestAnimationFrame(_));
+		let e = f.getElapsedTime(), { world: t, core: n, ring: r, ring2: o, satellites: c, dust: l } = d;
+		p.x += (p.tx - p.x) * .05, p.y += (p.ty - p.y) * .05, t.rotation.y = p.x * .35 + Math.sin(e * .15) * .12, t.rotation.x = p.y * .22, n.rotation.set(e * .25, e * .35, 0), r.rotation.z = .35 + e * .2, o.rotation.z = -e * .12, c.forEach((t) => {
+			t.mesh.position.y = t.base + Math.sin(e * t.speed + t.phase) * .18, t.mesh.rotation.x = e * t.speed * .6, t.mesh.rotation.y = e * t.speed * .8;
+		}), l.rotation.y = e * .02, i.render(a, s);
 	}
 	function v() {
-		m ||= requestAnimationFrame(_);
+		h = 0, !(!m || document.hidden || r.matches) && (_(), h = requestAnimationFrame(v));
+	}
+	function y() {
+		h ||= requestAnimationFrame(v);
 	}
 	new ResizeObserver(() => {
-		h(), (n.matches || !p) && g();
+		g(), (r.matches || !m) && _();
 	}).observe(e), new IntersectionObserver(([e]) => {
-		p = e.isIntersecting, p && v();
-	}).observe(t), document.addEventListener("visibilitychange", v), n.addEventListener("change", () => {
-		g(), v();
-	}), t.addEventListener("pointermove", (e) => {
-		let n = t.getBoundingClientRect();
-		f.tx = ((e.clientX - n.left) / n.width - .5) * 2, f.ty = ((e.clientY - n.top) / n.height - .5) * 2;
-	}), t.addEventListener("pointerleave", () => {
-		f.tx = 0, f.ty = 0;
+		m = e.isIntersecting, m && y();
+	}).observe(n), document.addEventListener("visibilitychange", y), r.addEventListener("change", () => {
+		_(), y();
+	}), n.addEventListener("pointermove", (e) => {
+		let t = n.getBoundingClientRect();
+		p.tx = ((e.clientX - t.left) / t.width - .5) * 2, p.ty = ((e.clientY - t.top) / t.height - .5) * 2;
+	}), n.addEventListener("pointerleave", () => {
+		p.tx = 0, p.ty = 0;
 	}), e.addEventListener("webglcontextlost", (t) => {
-		t.preventDefault(), cancelAnimationFrame(m), e.hidden = !0;
-	}), h(), g(), e.classList.add("is-ready"), v();
+		t.preventDefault(), cancelAnimationFrame(h), e.hidden = !0;
+	}), g(), _(), e.classList.add("is-ready"), y();
 }
-var ac = document.querySelector("[data-admin-3d]");
-ac && tc() ? ic(ac) : ac?.remove();
+var sc = document.querySelectorAll("[data-scene-3d]");
+rc() ? sc.forEach(oc) : sc.forEach((e) => e.remove());
 //#endregion

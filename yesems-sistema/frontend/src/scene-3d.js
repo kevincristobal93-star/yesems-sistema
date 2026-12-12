@@ -1,5 +1,6 @@
-// Escena 3D decorativa del encabezado del panel administrativo.
-// Fuente: se compila con `npm run build:3d` a vendor/admin-3d.js (el sitio se publica sin build).
+// Escenas 3D decorativas: encabezado del panel admin (data-scene-3d="admin") y portada de cursos
+// (data-scene-3d="docencia"). Fuente: se compila con `npm run build:3d` a vendor/scene-3d.js y ese
+// archivo se commitea (Render no ejecuta este build).
 import {
   ACESFilmicToneMapping, AmbientLight, BufferGeometry, Clock, Color, DirectionalLight, Float32BufferAttribute,
   Group, IcosahedronGeometry, Mesh, MeshPhysicalMaterial, OctahedronGeometry, PerspectiveCamera, PMREMGenerator,
@@ -9,7 +10,50 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const BRAND = { gold: 0xf5b942, sky: 0x2495a7, blue: 0x176b87, mint: 0xc5efa8, white: 0xf4f8fb };
+const BRAND = { gold: 0xf5b942, sky: 0x2495a7, blue: 0x176b87, mint: 0xc5efa8, white: 0xf4f8fb, lime: 0xc4eea0, yellow: 0xf5d75c, teal: 0x12504d };
+
+// Cada variante define la pieza central, sus anillos y las figuras satélite.
+const PRESETS = {
+  admin: {
+    camera: 7.4,
+    core: { size: 1.05, pos: [0, 0, 0], color: BRAND.gold },
+    ring: { radius: 1.75, color: BRAND.mint },
+    orbit: { radius: 2.15, pos: [0, 0, 0] },
+    satellites: [
+      ['knot', BRAND.sky, [-2.55, 0.95, -0.6], 0.9],
+      ['box', BRAND.white, [2.6, 1.0, -0.3], 0.6],
+      ['sphere', BRAND.blue, [2.15, -1.25, 0.5], 0.75],
+      ['octa', BRAND.gold, [-2.1, -1.2, 0.35], 1.1],
+      ['dot', BRAND.mint, [-0.9, 1.75, 0.8], 1.4],
+      ['cube', BRAND.sky, [0.95, -1.8, 0.9], 1.25],
+    ],
+  },
+  // Las figuras rodean la tarjeta «2027», que queda al centro del lienzo y tapa lo que está detrás.
+  docencia: {
+    camera: 12,
+    narrowCamera: 12,
+    core: { size: 0.55, pos: [-3.05, 2.35, 0], color: BRAND.yellow },
+    ring: { radius: 0.9, color: BRAND.lime },
+    orbit: { radius: 3.7, pos: [0, 0, -1.5] },
+    satellites: [
+      ['knot', BRAND.lime, [-3.15, -0.3, 0.3], 0.9],
+      ['box', BRAND.white, [2.65, 3.75, -0.3], 0.6],
+      ['sphere', BRAND.sky, [3.05, -2.1, 0.4], 0.75],
+      ['octa', BRAND.yellow, [-2.75, -3.05, 0.5], 1.1],
+      ['dot', BRAND.lime, [-0.6, 3.85, 0.6], 1.4],
+      ['cube', BRAND.sky, [0.9, -3.95, 0.8], 1.25],
+    ],
+  },
+};
+
+const SHAPES = {
+  knot: (color) => new Mesh(new TorusKnotGeometry(0.34, 0.11, 160, 24), material(color, { metalness: 0.45 })),
+  box: (color) => new Mesh(new RoundedBoxGeometry(0.72, 0.72, 0.72, 6, 0.14), material(color, { roughness: 0.18, metalness: 0.05 })),
+  sphere: (color) => new Mesh(new SphereGeometry(0.42, 48, 48), material(color, { metalness: 0.55, roughness: 0.15 })),
+  octa: (color) => new Mesh(new OctahedronGeometry(0.38, 0), material(color, { metalness: 0.7, flatShading: true })),
+  dot: (color) => new Mesh(new SphereGeometry(0.16, 32, 32), material(color, { metalness: 0.3 })),
+  cube: (color) => new Mesh(new RoundedBoxGeometry(0.3, 0.3, 0.3, 4, 0.07), material(color, { metalness: 0.5 })),
+};
 
 function supportsWebGL() {
   try {
@@ -22,32 +66,27 @@ function material(color, extra = {}) {
   return new MeshPhysicalMaterial({ color, roughness: 0.28, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.12, ...extra });
 }
 
-function buildScene(scene) {
+function buildScene(scene, preset) {
   const world = new Group();
   scene.add(world);
 
-  // Pieza central: icosaedro facetado dorado con un anillo que lo orbita.
-  const core = new Mesh(new IcosahedronGeometry(1.05, 0), material(BRAND.gold, { metalness: 0.65, roughness: 0.22, flatShading: true }));
-  const ring = new Mesh(new TorusGeometry(1.75, 0.045, 24, 160), material(BRAND.mint, { metalness: 0.8, roughness: 0.18 }));
+  // Pieza central: icosaedro facetado con un anillo que lo orbita, y una órbita grande.
+  const core = new Mesh(new IcosahedronGeometry(preset.core.size, 0), material(preset.core.color, { metalness: 0.65, roughness: 0.22, flatShading: true }));
+  core.position.set(...preset.core.pos);
+  const ring = new Mesh(new TorusGeometry(preset.ring.radius, 0.045, 24, 160), material(preset.ring.color, { metalness: 0.8, roughness: 0.18 }));
+  ring.position.set(...preset.core.pos);
   ring.rotation.set(1.15, 0.2, 0.35);
-  const ring2 = new Mesh(new TorusGeometry(2.15, 0.02, 16, 160), material(BRAND.white, { metalness: 0.9, roughness: 0.25, transparent: true, opacity: 0.55 }));
+  const ring2 = new Mesh(new TorusGeometry(preset.orbit.radius, 0.02, 16, 160), material(BRAND.white, { metalness: 0.9, roughness: 0.25, transparent: true, opacity: 0.55 }));
+  ring2.position.set(...preset.orbit.pos);
   ring2.rotation.set(1.5, -0.5, 0);
   world.add(core, ring, ring2);
 
   // Figuras satélite con su propio movimiento.
-  const satellites = [
-    { mesh: new Mesh(new TorusKnotGeometry(0.34, 0.11, 160, 24), material(BRAND.sky, { metalness: 0.45 })), pos: [-2.55, 0.95, -0.6], speed: 0.9 },
-    { mesh: new Mesh(new RoundedBoxGeometry(0.72, 0.72, 0.72, 6, 0.14), material(BRAND.white, { roughness: 0.18, metalness: 0.05 })), pos: [2.6, 1.0, -0.3], speed: 0.6 },
-    { mesh: new Mesh(new SphereGeometry(0.42, 48, 48), material(BRAND.blue, { metalness: 0.55, roughness: 0.15 })), pos: [2.15, -1.25, 0.5], speed: 0.75 },
-    { mesh: new Mesh(new OctahedronGeometry(0.38, 0), material(BRAND.gold, { metalness: 0.7, flatShading: true })), pos: [-2.1, -1.2, 0.35], speed: 1.1 },
-    { mesh: new Mesh(new SphereGeometry(0.16, 32, 32), material(BRAND.mint, { metalness: 0.3 })), pos: [-0.9, 1.75, 0.8], speed: 1.4 },
-    { mesh: new Mesh(new RoundedBoxGeometry(0.3, 0.3, 0.3, 4, 0.07), material(BRAND.sky, { metalness: 0.5 })), pos: [0.95, -1.8, 0.9], speed: 1.25 },
-  ];
-  satellites.forEach((item, index) => {
-    item.mesh.position.set(...item.pos);
-    item.base = item.pos[1];
-    item.phase = index * 1.3;
-    world.add(item.mesh);
+  const satellites = preset.satellites.map(([shape, color, pos, speed], index) => {
+    const mesh = SHAPES[shape](color);
+    mesh.position.set(...pos);
+    world.add(mesh);
+    return { mesh, base: pos[1], phase: index * 1.3, speed };
   });
 
   // Polvo de partículas para dar profundidad.
@@ -68,6 +107,7 @@ function buildScene(scene) {
 }
 
 function mount(canvas) {
+  const preset = PRESETS[canvas.dataset.scene3d] || PRESETS.admin;
   const host = canvas.parentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let renderer;
@@ -85,14 +125,14 @@ function mount(canvas) {
   pmrem.dispose();
 
   const camera = new PerspectiveCamera(38, 1, 0.1, 50);
-  camera.position.set(0, 0, 7.4);
+  camera.position.set(0, 0, preset.camera);
 
   scene.add(new AmbientLight(0xffffff, 0.35));
   const key = new DirectionalLight(0xffffff, 2.2); key.position.set(3, 4, 5); scene.add(key);
   const rim = new PointLight(new Color(BRAND.sky), 30, 20); rim.position.set(-4, -2, 2); scene.add(rim);
   const warm = new PointLight(new Color(BRAND.gold), 18, 15); warm.position.set(3, -3, 3); scene.add(warm);
 
-  const parts = buildScene(scene);
+  const parts = buildScene(scene, preset);
   const clock = new Clock();
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   let visible = true;
@@ -104,7 +144,7 @@ function mount(canvas) {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // En pantallas angostas se aleja la cámara para que las figuras quepan.
-    camera.position.z = width / height < 1.2 ? 10.5 : 7.4;
+    camera.position.z = width / height < 1.2 ? (preset.narrowCamera ?? preset.camera * 1.42) : preset.camera;
     camera.updateProjectionMatrix();
   }
 
@@ -153,6 +193,6 @@ function mount(canvas) {
   start();
 }
 
-const canvas = document.querySelector('[data-admin-3d]');
-if (canvas && supportsWebGL()) mount(canvas);
-else canvas?.remove();
+const canvases = document.querySelectorAll('[data-scene-3d]');
+if (supportsWebGL()) canvases.forEach(mount);
+else canvases.forEach((canvas) => canvas.remove());
