@@ -187,3 +187,170 @@
   .panel-hero-3d { transition: none; }
   .panel-modern main .catalog-button:hover, .panel-modern main .catalog-button:hover::after { transform: none; }
 }
+
+/* =================================================================================================
+   Vistas del docente (aula, cursos, inscripciones, perfil): mismo lenguaje que el resumen.
+   El prefijo «.panel-modern main» gana a panel-aula.css, que se carga después desde JavaScript. */
+
+/* El encabezado de cada sección ya nombra la vista: el título general queda solo para lectores. */
+.panel-modern main:is([data-view="aula"], [data-view="cursos"], [data-view="inscripciones"]) > .dashboard-view-title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0;
+}
+
+/* Encabezado de vista: banda nocturna compacta con retícula, sin escena 3D. */
+.panel-modern main :is(.panel-aula-heading, .catalog-section > .section-heading, #mis-inscripciones > .section-heading) {
+  position: relative; isolation: isolate; overflow: hidden; margin: 0 0 22px; padding: 34px 38px; align-items: center;
+  border-radius: 24px; color: #fff;
+  background:
+    radial-gradient(460px 300px at 88% 30%, rgb(36 149 167 / 45%), transparent 70%),
+    radial-gradient(320px 220px at 100% 100%, rgb(196 238 160 / 14%), transparent 70%),
+    linear-gradient(120deg, #041a2c 0%, #06243a 45%, #0d3d59 100%);
+  box-shadow: 0 24px 48px -28px rgb(6 36 58 / 70%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+.panel-modern main :is(.panel-aula-heading, .catalog-section > .section-heading, #mis-inscripciones > .section-heading)::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at 85% 40%, #000 5%, transparent 65%);
+  -webkit-mask-image: radial-gradient(ellipse at 85% 40%, #000 5%, transparent 65%);
+}
+.panel-modern main :is(.panel-aula-heading, .catalog-section > .section-heading, #mis-inscripciones > .section-heading) .eyebrow { color: var(--pm-mint); letter-spacing: .14em; }
+.panel-modern main :is(.panel-aula-heading, .catalog-section > .section-heading, #mis-inscripciones > .section-heading) h2 {
+  margin: 0; color: #fff; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; letter-spacing: -.03em;
+}
+.panel-modern main .panel-aula-heading p:not(.eyebrow) { max-width: 560px; margin: 10px 0 0; color: #b7d0dc; }
+.panel-modern main .panel-aula-heading-note {
+  border: 1px solid rgb(196 238 160 / 35%); background: rgb(196 238 160 / 10%); color: var(--pm-mint);
+}
+
+/* ---------- Mi aula */
+.panel-modern main .panel-aula-course { border: 1px solid var(--pm-border); border-radius: var(--pm-radius); box-shadow: var(--pm-shadow); }
+.panel-modern main .panel-aula-course-heading {
+  min-height: 0; padding: 26px 30px; color: var(--navy-deep, #082c43);
+  background: linear-gradient(120deg, #f2f9ec, #ffffff 65%); border-bottom: 1px solid var(--pm-border);
+}
+.panel-modern main .panel-aula-course-heading::before { display: none; }
+.panel-modern main .panel-aula-course-heading h3 { color: var(--navy-deep, #082c43); font-size: clamp(1.25rem, 2.2vw, 1.6rem); }
+.panel-modern main .panel-aula-course-kicker { color: #3d7a31; }
+.panel-modern main .panel-aula-access { border: 1px solid rgb(23 107 135 / 22%); border-radius: var(--radius-pill); background: #fff; color: #176b87; }
+.panel-modern main .panel-aula-track { height: 10px; background: #e9f0f5; }
+.panel-modern main .panel-aula-track span { background: linear-gradient(90deg, #2495a7, #9fd77a); box-shadow: 0 4px 10px -4px rgb(36 149 167 / 60%); }
+.panel-modern main .panel-aula-progress-summary { border-radius: 16px; }
+.panel-modern main .panel-aula-step { border-radius: 14px; }
+.panel-modern main .panel-aula-step.is-en_curso { border-color: #9fd77a; box-shadow: 0 0 0 3px rgb(196 238 160 / 35%); }
+.panel-modern main .panel-aula-step.is-en_curso .panel-aula-step-n { background: var(--pm-mint); color: var(--pm-mint-ink); }
+.panel-modern main .panel-aula-step.is-en_curso .panel-aula-step-badge { background: #eaf8df; color: #2f6b25; }
+.panel-modern main .panel-aula-open {
+  width: auto; min-height: 52px; gap: 12px; padding: 6px 6px 6px 22px; border-radius: var(--radius-pill);
+  background: var(--pm-mint); color: var(--pm-mint-ink); font: 800 .9rem Montserrat, sans-serif;
+  box-shadow: 0 12px 24px -12px rgb(13 61 89 / 45%), inset 0 1px 0 rgb(255 255 255 / 65%);
+}
+.panel-modern main .panel-aula-open::after {
+  content: ''; flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4eea0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat,
+    #0b2f3f;
+  transition: transform .35s var(--ease);
+}
+.panel-modern main .panel-aula-open:hover { filter: none; background: #d4f7b6; }
+.panel-modern main .panel-aula-open:hover::after { transform: translateX(3px); }
+
+/* ---------- Mis cursos (catálogo) */
+.panel-modern main .catalog-section > .section-heading .catalog-metrics > * {
+  border: 1px solid rgb(255 255 255 / 14%); border-radius: 16px; background: rgb(4 26 44 / 45%); color: #d7e6ee;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: none;
+}
+.panel-modern main .catalog-section > .section-heading .catalog-metrics :is(strong, b, span:first-child) { color: #fff; }
+.panel-modern main .catalog-section > .section-heading .catalog-metrics small { color: #b7d0dc; }
+.panel-modern main :is(.catalog-filters, .list-filters) {
+  border: 1px solid var(--pm-border); border-radius: var(--pm-radius); background: var(--pm-card); box-shadow: var(--pm-shadow);
+}
+.panel-modern main :is(.catalog-filters, .list-filters, .catalog-toolbar) :is(input, select) { border-radius: 12px; border-color: #d3dde6; background-color: #f8fbfc; }
+.panel-modern main :is(.catalog-filters, .list-filters, .catalog-toolbar) :is(input, select):focus { border-color: #176b87; box-shadow: 0 0 0 4px rgb(23 107 135 / 14%); outline: 0; }
+.panel-modern main :is(.catalog-chip, .catalog-scope button, #reset-filters, .list-filters button) { border-radius: var(--radius-pill); }
+.panel-modern main :is(.catalog-chip, .catalog-scope button)[aria-pressed="true"] { border-color: #0d3d59; background: #0d3d59; color: #fff; }
+.panel-modern main .catalog-tile {
+  overflow: hidden; border: 1px solid var(--pm-border); border-radius: var(--pm-radius); background: #fff; box-shadow: var(--pm-shadow);
+  transition: transform var(--duration-normal) var(--ease), box-shadow var(--duration-normal) var(--ease);
+}
+.panel-modern main .catalog-tile:hover { transform: translateY(-4px); box-shadow: var(--pm-shadow-hover); }
+.panel-modern main .catalog-tile .course-cover {
+  background:
+    radial-gradient(260px 180px at 85% 10%, rgb(36 149 167 / 55%), transparent 70%),
+    radial-gradient(200px 140px at 0% 100%, rgb(196 238 160 / 18%), transparent 70%),
+    linear-gradient(130deg, #041a2c, #0d3d59);
+}
+.panel-modern main .catalog-tile .course-cover-initial { color: var(--pm-mint); text-shadow: 0 12px 24px rgb(0 0 0 / 35%); }
+.panel-modern main .catalog-tile .course-cover-tag {
+  top: 14px; left: 14px; padding: 6px 12px; border-radius: var(--radius-pill);
+  background: rgb(4 26 44 / 55%); color: #e3f0f4; border: 1px solid rgb(255 255 255 / 18%);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.panel-modern main .catalog-tile :is(.course-price, .price) {
+  padding: 14px 16px; border: 1px solid var(--pm-border); border-radius: 14px; background: #f6f9fb; color: var(--navy-deep, #082c43);
+}
+.panel-modern main .course-more-button {
+  min-height: 50px; border: 0; border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59); box-shadow: 0 12px 24px -12px rgb(13 61 89 / 70%);
+}
+.panel-modern main .course-more-button:hover { background: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59); filter: brightness(1.08); }
+
+/* ---------- Inscripciones, pagos y constancias */
+.panel-modern main #mis-inscripciones > .section-heading .panel-controls p { color: #b7d0dc; }
+.panel-modern main #mis-inscripciones > .section-heading .panel-reload {
+  border: 1px solid rgb(255 255 255 / 22%); background: rgb(255 255 255 / 6%); color: #e3f0f4;
+}
+.panel-modern main #mis-inscripciones > .section-heading .panel-reload:hover { border-color: rgb(196 238 160 / 60%); color: var(--pm-mint); background: rgb(196 238 160 / 8%); }
+.panel-modern main .enrollment-card { padding: 26px 28px; }
+.panel-modern main .enrollment-card h3 { letter-spacing: -.02em; }
+.panel-modern main .enrollment-info > span {
+  padding: 6px 12px; border-radius: var(--radius-pill); background: #f1f6f9; color: #415a6e; font-size: .8rem;
+}
+.panel-modern main .enrollment-card .payment-button {
+  border-radius: var(--radius-pill); background: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59);
+  box-shadow: 0 10px 20px -10px rgb(13 61 89 / 70%);
+}
+.panel-modern main .enrollment-card .constancia-button { border-radius: var(--radius-pill); }
+.panel-modern main .enrollment-card .progress-note {
+  margin-top: 18px; padding: 12px 16px; border-radius: 14px; background: #f1f9ea; color: #2d4a3a;
+}
+
+/* ---------- Mi perfil */
+.panel-modern main .profile-card { position: relative; overflow: hidden; }
+.panel-modern main .profile-card::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 96px; z-index: 0;
+  background:
+    radial-gradient(300px 160px at 90% 0%, rgb(36 149 167 / 50%), transparent 70%),
+    linear-gradient(120deg, #041a2c, #0d3d59);
+}
+.panel-modern main .profile-card > * { position: relative; z-index: 1; }
+.panel-modern main .profile-card > .section-heading .eyebrow { color: var(--pm-mint); }
+.panel-modern main .profile-card > .section-heading h2 { color: #fff; }
+.panel-modern main .profile-card .profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--pm-mint), 0 12px 24px -10px rgb(0 0 0 / 50%);
+}
+.panel-modern main .profile-data { margin-top: 30px; gap: 12px; }
+.panel-modern main .profile-data > div { padding: 12px 14px; border: 1px solid var(--pm-border); border-radius: 14px; background: #f6f9fb; }
+.panel-modern main .profile-photo-controls button { border-radius: var(--radius-pill); }
+.panel-modern main .action-list a {
+  display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 12px 16px;
+}
+.panel-modern main .action-list a::after {
+  content: ''; width: 18px; height: 18px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23176b87' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (max-width: 760px) {
+  .panel-modern main :is(.panel-aula-heading, .catalog-section > .section-heading, #mis-inscripciones > .section-heading) { padding: 26px 22px; border-radius: 20px; }
+  .panel-modern main .panel-aula-open { width: 100%; justify-content: space-between; }
+  .panel-modern main .enrollment-card { padding: 22px 20px; }
+  .panel-modern main :is(.catalog-section > .section-heading, #mis-inscripciones > .section-heading) { align-items: flex-start; text-align: left; }
+  .panel-modern main #mis-inscripciones > .section-heading .panel-controls { justify-content: flex-start; }
+  .panel-modern main .profile-card > .section-heading { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
+  .panel-modern main .profile-card .profile-avatar { width: 58px; height: 58px; flex: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-modern main .catalog-tile:hover { transform: none; }
+  .panel-modern main .panel-aula-open:hover::after { transform: none; }
+}

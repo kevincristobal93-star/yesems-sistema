@@ -27,7 +27,15 @@
     const courses = nav.querySelector('a[href="#mis-inscripciones"]');
     if(courses) courses.textContent='Inscripciones, pagos y constancias';
   }
-  const links = [...nav.querySelectorAll('a')];
+  // Íconos propios de cada sección del docente (trazos de 24px).
+  const STUDENT_ICONS = {
+    './panel.html': '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    '#mi-aula': '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="m10 8.5 4.5 2.5-4.5 2.5z"/><path d="M8 21h8"/>',
+    './panel.html?vista=cursos': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    '#mis-inscripciones': '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+    './configuracion.html': '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  };  const links = [...nav.querySelectorAll('a')];
   const groups = admin ? [
     ['General', ['#resumen','#reportes']],
     ['Operación diaria', ['#pagos','#inscripciones','#constancias']],
@@ -44,7 +52,7 @@
     for (const href of hrefs) {
       const link = links.find(item => item.getAttribute('href') === href);
       if (!link) continue;
-      if (!link.querySelector('svg')) link.insertAdjacentHTML('afterbegin','<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>');
+      if (!link.querySelector('svg')) link.insertAdjacentHTML('afterbegin',`<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true">${(!admin && STUDENT_ICONS[href]) || '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>'}</svg>`);
       nav.append(link);
     }
   }
@@ -102,7 +110,7 @@
     if (key && views[key]) {linkViews.set(link,key);link.href=routeURL(key).href;}
   }
   if(!admin){
-    const profile=document.createElement('a');profile.textContent='Mi perfil';profile.href=routeURL('perfil').href;
+    const profile=document.createElement('a');profile.innerHTML=`<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true">${STUDENT_ICONS.perfil}</svg>Mi perfil`;profile.href=routeURL('perfil').href;
     nav.querySelector('a[href="./configuracion.html"]').before(profile);links.push(profile);linkViews.set(profile,'perfil');
   }
   let current='resumen';
