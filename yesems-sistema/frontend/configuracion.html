@@ -7,17 +7,18 @@
   <link rel="icon" type="image/png" href="./assets/yesems-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./configuracion.css"><link rel="stylesheet" href="./system-header.css">
+  <link rel="stylesheet" href="./configuracion.css"><link rel="stylesheet" href="./system-header.css"><link rel="stylesheet" href="./cuenta-modern.css">
 </head>
-<body>
+<body class="cuenta-modern">
   <header class="site-header system-topbar system-topbar--student">
     <a class="brand system-brand" href="./panel.html"><img src="./assets/yesems-logo.png" alt="YES EMS"><span class="system-brand-copy"><strong>YES EMS</strong><small>Mi cuenta</small></span></a>
     <nav class="system-actions"><a class="system-action--primary system-keep-mobile" href="./panel.html">Mi panel</a><a href="./catalogo-alumno.html">Cursos</a><button id="logout-button" class="system-keep-mobile" type="button">Cerrar sesión</button></nav>
   </header>
   <main>
-    <p class="eyebrow">Mi cuenta</p><h1>Mi ficha de alumno</h1><p class="intro">Revisa tu ficha de alumno antes de inscribirte y solicitar una constancia. Guardar tu ficha no confirma una inscripción.</p>
-    <section class="settings-card"><div class="profile-heading"><span id="profile-initial">A</span><div><h2 id="profile-name">Cargando...</h2><p id="profile-email"></p></div></div><form id="settings-form"><div class="two-columns"><div><label for="nombre">Nombre</label><input id="nombre" required></div><div><label for="apellido">Apellido</label><input id="apellido" required></div></div><label for="telefono">Teléfono</label><input id="telefono" type="tel" autocomplete="tel"><label for="fecha-nacimiento">Fecha de nacimiento</label><input id="fecha-nacimiento" type="date" autocomplete="bday"><label for="curp">CURP</label><input id="curp" minlength="18" maxlength="18" autocomplete="off"><p class="intro">Completa tu fecha de nacimiento y CURP antes de solicitar tu primer curso. Después podrás elegir cursos desde Mis cursos sin volver a capturar tu ficha. Tus cambios no modifican constancias ya emitidas.</p><div class="read-only"><span>Correo de acceso (no editable desde la ficha)</span><strong id="email-readonly"></strong></div><div class="read-only"><span>Folio de alumno</span><strong id="folio-readonly">Se genera al confirmar una inscripción</strong></div><p id="settings-message" role="alert"></p><button type="submit">Guardar cambios</button></form></section>
+    <section class="account-hero"><canvas class="account-hero-3d" data-scene-3d="docente" aria-hidden="true"></canvas><p class="eyebrow">Mi cuenta</p><h1>Mi ficha de docente</h1><p class="intro">Revisa tu ficha de docente antes de inscribirte y solicitar una constancia. Guardar tu ficha no confirma una inscripción.</p></section>
+    <section class="settings-card"><div class="profile-heading"><span id="profile-initial">A</span><div><h2 id="profile-name">Cargando...</h2><p id="profile-email"></p></div></div><form id="settings-form"><div class="two-columns"><div><label for="nombre">Nombre</label><input id="nombre" required></div><div><label for="apellido">Apellido</label><input id="apellido" required></div></div><label for="telefono">Teléfono</label><input id="telefono" type="tel" autocomplete="tel"><label for="fecha-nacimiento">Fecha de nacimiento</label><input id="fecha-nacimiento" type="date" autocomplete="bday"><label for="curp">CURP</label><input id="curp" minlength="18" maxlength="18" autocomplete="off"><p class="intro">Completa tu fecha de nacimiento y CURP antes de solicitar tu primer curso. Después podrás elegir cursos desde Mis cursos sin volver a capturar tu ficha. Tus cambios no modifican constancias ya emitidas.</p><div class="read-only"><span>Correo de acceso (no editable desde la ficha)</span><strong id="email-readonly"></strong></div><div class="read-only"><span>Folio de docente</span><strong id="folio-readonly">Se genera al confirmar una inscripción</strong></div><p id="settings-message" role="alert"></p><button type="submit">Guardar cambios</button></form></section>
   </main>
   <script src="./configuracion.js"></script>
+  <script type="module" src="./vendor/scene-3d.js"></script>
 </body>
 </html>
