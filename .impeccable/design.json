@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:09:28.373Z",
+  "title": "Design System: YES EMS",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "Marino",
+        "canonical": "#0d3d59",
+        "tonalRamp": [
+          "#050c12",
+          "#1c262e",
+          "#2e4555",
+          "#416680",
+          "#6188a3",
+          "#8fa9bc",
+          "#becbd5",
+          "#e5f0f9"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Noche",
+        "canonical": "#071f35",
+        "tonalRamp": [
+          "#070c10",
+          "#20262c",
+          "#364451",
+          "#4e647a",
+          "#6e859c",
+          "#97a7b7",
+          "#c2cad3",
+          "#e8eff7"
+        ]
+      },
+      "night-deep": {
+        "role": "neutral",
+        "displayName": "Noche profunda",
+        "canonical": "#06152d",
+        "tonalRamp": [
+          "#080b11",
+          "#21252d",
+          "#384352",
+          "#52627b",
+          "#72839e",
+          "#9aa6b8",
+          "#c3cad3",
+          "#e9eff8"
+        ]
+      },
+      "ocean-blue": {
+        "role": "primary",
+        "displayName": "Azul océano",
+        "canonical": "#176b87",
+        "tonalRamp": [
+          "#020d12",
+          "#18282e",
+          "#224756",
+          "#2a6a82",
+          "#4d8ca5",
+          "#84acbd",
+          "#b9cdd6",
+          "#e0f2fa"
+        ]
+      },
+      "ocean-blue-deep": {
+        "role": "primary",
+        "displayName": "Azul océano profundo",
+        "canonical": "#10546c",
+        "tonalRamp": [
+          "#040d11",
+          "#1a272d",
+          "#284754",
+          "#36697e",
+          "#588aa0",
+          "#8aabba",
+          "#bcccd4",
+          "#e2f1f8"
+        ]
+      },
+      "sky-teal": {
+        "role": "tertiary",
+        "displayName": "Turquesa cielo",
+        "canonical": "#2495a7",
+        "tonalRamp": [
+          "#010e11",
+          "#14292d",
+          "#144a53",
+          "#056e7c",
+          "#39909f",
+          "#7bafb9",
+          "#b5cfd4",
+          "#ddf3f8"
+        ]
+      },
+      "admin-gold": {
+        "role": "secondary",
+        "displayName": "Dorado administrativo",
+        "canonical": "#f5b942",
+        "tonalRamp": [
+          "#130900",
+          "#30230b",
+          "#593c00",
+          "#855700",
+          "#a97900",
+          "#c0a067",
+          "#d7c7ab",
+          "#fbedd3"
+        ]
+      },
+      "chapter-mint": {
+        "role": "secondary",
+        "displayName": "Verde menta del capítulo",
+        "canonical": "#c4eea0",
+        "tonalRamp": [
+          "#070d03",
+          "#1f2818",
+          "#364924",
+          "#4d6c2f",
+          "#6e8e50",
+          "#97ae84",
+          "#c2ceb9",
+          "#e8f3e0"
+        ]
+      },
+      "highlight-yellow": {
+        "role": "tertiary",
+        "displayName": "Amarillo de firma",
+        "canonical": "#f5d75c",
+        "tonalRamp": [
+          "#100b00",
+          "#2b250b",
+          "#4f4100",
+          "#775f00",
+          "#998105",
+          "#b5a568",
+          "#d1caac",
+          "#f6efd4"
+        ]
+      },
+      "pass-paper": {
+        "role": "neutral",
+        "displayName": "Papel del pase",
+        "canonical": "#eff9f5",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232625",
+          "#3f4341",
+          "#5c6360",
+          "#7d8481",
+          "#a1a6a4",
+          "#c7cac9",
+          "#edefee"
+        ]
+      },
+      "pass-ink": {
+        "role": "neutral",
+        "displayName": "Tinta del pase",
+        "canonical": "#12504d",
+        "tonalRamp": [
+          "#040d0d",
+          "#1b2827",
+          "#2b4846",
+          "#3c6b68",
+          "#5d8d89",
+          "#8dacaa",
+          "#bdcdcc",
+          "#e4f2f1"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#17233d",
+        "tonalRamp": [
+          "#080b11",
+          "#21252c",
+          "#3a4252",
+          "#55617b",
+          "#75829e",
+          "#9ca5b8",
+          "#c4c9d3",
+          "#eaeff8"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gris apagado",
+        "canonical": "#62708a",
+        "tonalRamp": [
+          "#090b10",
+          "#22252b",
+          "#3b4250",
+          "#566277",
+          "#76839a",
+          "#9da5b5",
+          "#c5c9d2",
+          "#eaeff6"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "#dbe4ec",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232527",
+          "#3e4346",
+          "#5b6268",
+          "#7c8389",
+          "#a1a6aa",
+          "#c7c9cc",
+          "#eceff1"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Suave",
+        "canonical": "#f3f7fa",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#404244",
+          "#5f6264",
+          "#808385",
+          "#a3a5a7",
+          "#c8c9ca",
+          "#edeeef"
+        ]
+      },
+      "admin-canvas": {
+        "role": "neutral",
+        "displayName": "Lienzo admin",
+        "canonical": "#eef3f7",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242526",
+          "#404244",
+          "#5e6265",
+          "#7f8386",
+          "#a3a5a7",
+          "#c8c9ca",
+          "#edeff0"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Blanco",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Peligro",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#1a0302",
+          "#3b1a16",
+          "#6f271f",
+          "#a83226",
+          "#cf5647",
+          "#df8c7f",
+          "#e9bdb6",
+          "#ffe4dd"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Éxito",
+        "canonical": "#177447",
+        "tonalRamp": [
+          "#030f07",
+          "#182a1f",
+          "#224c34",
+          "#2a714a",
+          "#4e936b",
+          "#85b195",
+          "#b9d0c1",
+          "#e0f4e7"
+        ]
+      },
+      "warning-ink": {
+        "role": "status",
+        "displayName": "Advertencia",
+        "canonical": "#805900",
+        "tonalRamp": [
+          "#110a01",
+          "#2d2314",
+          "#533e1b",
+          "#7c5b1d",
+          "#9f7c41",
+          "#b9a17c",
+          "#d4c7b4",
+          "#f8eddc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titular de campaña en la portada; una vez por página."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de sección y de cada vista del panel."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nombre de curso y títulos de tarjetas."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descripciones, ayudas, formularios y tablas."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Etiquetas en mayúsculas sobre titulares, encabezados de tabla y categorías."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 2px 8px rgb(13 61 89 / 8%)",
+        "purpose": "Bandejas y elementos pequeños."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 8px 24px rgb(13 61 89 / 10%)",
+        "purpose": "Tarjetas de curso y barra superior."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 20px 48px rgb(13 61 89 / 16%)",
+        "purpose": "Diálogos y elementos destacados."
+      },
+      {
+        "name": "admin-card",
+        "value": "0 1px 2px rgb(13 61 89 / 5%), 0 8px 28px -10px rgb(13 61 89 / 16%)",
+        "purpose": "Tarjetas del panel en reposo."
+      },
+      {
+        "name": "admin-card-hover",
+        "value": "0 2px 4px rgb(13 61 89 / 6%), 0 22px 44px -16px rgb(13 61 89 / 28%)",
+        "purpose": "Tarjetas del panel al pasar el cursor."
+      },
+      {
+        "name": "chapter-pass",
+        "value": "0 40px 80px -30px rgb(0 0 0 / 65%)",
+        "purpose": "Tarjeta «2027» sobre la noche."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Curva estándar de todas las transiciones."
+      },
+      {
+        "name": "duration-fast",
+        "value": "160ms",
+        "purpose": "Hover de botones y filas."
+      },
+      {
+        "name": "duration-normal",
+        "value": "240ms",
+        "purpose": "Elevación de tarjetas y cambios de estado."
+      },
+      {
+        "name": "scene-fade",
+        "value": "opacity 1.2s",
+        "purpose": "Aparición de la escena 3D al estar lista."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce → duraciones 0 y escena 3D quieta",
+        "purpose": "Accesibilidad."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "cover-stack",
+        "value": "700px"
+      },
+      {
+        "name": "forms",
+        "value": "800px"
+      },
+      {
+        "name": "admin-hero-stack",
+        "value": "900px"
+      },
+      {
+        "name": "tablet",
+        "value": "1000px"
+      },
+      {
+        "name": "sidebar-fixed",
+        "value": "1100px"
+      }
+    ],
+    "focusRing": {
+      "value": "3px solid #2684ff, offset 3px",
+      "darkSurface": "3px solid #f5d75c, offset 5px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal en formularios y tarjetas.",
+      "html": "<button class=\"ds-btn-primary\">Ver más información</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:8px;background:#176b87;color:#fff;font:700 .86rem Montserrat,sans-serif;cursor:pointer;transition:background .24s cubic-bezier(.22,1,.36,1),transform .16s cubic-bezier(.22,1,.36,1)}.ds-btn-primary:hover{background:#10546c;transform:translateY(-1px)}.ds-btn-primary:active{transform:translateY(0)}.ds-btn-primary:focus-visible{outline:3px solid #2684ff;outline-offset:3px}.ds-btn-primary:disabled{opacity:.65;cursor:wait}"
+    },
+    {
+      "name": "Chapter CTA",
+      "kind": "button",
+      "refersTo": "button-chapter-cta",
+      "description": "Botón de campaña sobre la noche azul de la portada.",
+      "html": "<div class=\"ds-night\"><a class=\"ds-btn-chapter\" href=\"#\">Quiero prepararme <span aria-hidden=\"true\">↗</span></a></div>",
+      "css": ".ds-night{padding:24px;background:#071f35}.ds-btn-chapter{display:inline-flex;align-items:center;gap:24px;padding:17px 23px;border-radius:8px;background:#c4eea0;color:#102b2b;font:800 .9rem Montserrat,sans-serif;text-decoration:none;box-shadow:0 8px 24px rgb(13 61 89 / 10%);transition:transform .24s cubic-bezier(.22,1,.36,1),background .24s cubic-bezier(.22,1,.36,1)}.ds-btn-chapter span{font-size:1.5rem}.ds-btn-chapter:hover{background:#d9ffb9;transform:translateY(-3px)}.ds-btn-chapter:active{transform:translateY(0)}.ds-btn-chapter:focus-visible{outline:3px solid #f5d75c;outline-offset:5px}"
+    },
+    {
+      "name": "Header Action",
+      "kind": "button",
+      "refersTo": "button-header-action",
+      "description": "Acciones de la barra superior; variante primaria rellena.",
+      "html": "<nav class=\"ds-actions\"><a class=\"ds-action\" href=\"#\">Cursos</a><a class=\"ds-action ds-action--primary\" href=\"#\">Iniciar sesión</a></nav>",
+      "css": ".ds-actions{display:flex;gap:8px}.ds-action{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid #d6e3eb;border-radius:11px;background:#fff;color:#176b87;font:700 .8rem Montserrat,sans-serif;text-decoration:none;box-shadow:0 2px 5px rgba(9,42,62,.05);transition:all .16s cubic-bezier(.22,1,.36,1)}.ds-action:hover{border-color:#a9c9d5;background:#f2f8fa;transform:translateY(-1px)}.ds-action:active{transform:translateY(0)}.ds-action:focus-visible{outline:3px solid #2684ff;outline-offset:3px}.ds-action--primary{border-color:#176b87;background:#176b87;color:#fff}.ds-action--primary:hover{border-color:#10546c;background:#10546c}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto de formularios y filtros.",
+      "html": "<label class=\"ds-field\">Correo<input class=\"ds-input\" type=\"email\" placeholder=\"tu@correo.com\"></label>",
+      "css": ".ds-field{display:grid;gap:8px;font:600 .9rem 'Open Sans',Arial,sans-serif;color:#17233d}.ds-input{height:48px;padding:0 15px;border:1px solid #dbe4ec;border-radius:8px;background:#fff;color:#17233d;font:inherit;outline:none;transition:border-color .24s,box-shadow .24s}.ds-input:hover{border-color:#a9c9d5}.ds-input:focus-visible{border-color:#176b87;box-shadow:0 0 0 3px rgba(23,107,135,.13)}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Estado de inscripción, pago o constancia.",
+      "html": "<span class=\"ds-badge ds-badge--success\">Confirmada</span> <span class=\"ds-badge ds-badge--warning\">Pendiente</span> <span class=\"ds-badge ds-badge--danger\">Cancelada</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font:700 .75rem/1.4 'Open Sans',sans-serif}.ds-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.ds-badge--success{color:#177447;background:#eaf7ef}.ds-badge--warning{color:#805900;background:#fff4d6}.ds-badge--danger{color:#b42318;background:#fff0ed}"
+    },
+    {
+      "name": "Course Card",
+      "kind": "card",
+      "refersTo": "card-course",
+      "description": "Tarjeta del catálogo público.",
+      "html": "<article class=\"ds-course\"><p class=\"ds-course-cat\">Capacitación</p><h3>Primeros auxilios básicos</h3><p class=\"ds-course-meta\">16 horas · 100% en línea</p><p class=\"ds-course-price\">$1,200.00</p></article>",
+      "css": ".ds-course{max-width:300px;padding:25px;border:1px solid #dbe4ec;border-radius:12px;background:#fff;color:#17233d;box-shadow:0 8px 24px rgb(13 61 89 / 10%);font-family:'Open Sans',Arial,sans-serif;transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s}.ds-course:hover{transform:translateY(-4px);box-shadow:0 20px 48px rgb(13 61 89 / 16%)}.ds-course-cat{margin:0 0 15px;color:#176b87;font:700 .72rem Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase}.ds-course h3{margin:0;font:700 1.2rem/1.35 Montserrat,sans-serif}.ds-course-meta{color:#62708a;font-size:.85rem}.ds-course-price{margin:0;font:800 1.35rem Montserrat,sans-serif}"
+    },
+    {
+      "name": "Admin Metric Card",
+      "kind": "card",
+      "refersTo": "card-admin",
+      "description": "Indicador del panel con ícono degradado.",
+      "html": "<a class=\"ds-metric\" href=\"#\"><span class=\"ds-metric-icon\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"#fff\"><path d=\"M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 4v2h18V9H3Z\"/></svg></span><span><small>Pagos por validar</small><strong>1</strong></span></a>",
+      "css": ".ds-metric{display:flex;gap:15px;align-items:center;max-width:280px;padding:22px;border:1px solid rgba(13,61,89,.09);border-radius:20px;background:rgba(255,255,255,.86);color:#17233d;text-decoration:none;box-shadow:0 1px 2px rgb(13 61 89 / 5%),0 8px 28px -10px rgb(13 61 89 / 16%);transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s}.ds-metric:hover{transform:translateY(-6px);box-shadow:0 2px 4px rgb(13 61 89 / 6%),0 22px 44px -16px rgb(13 61 89 / 28%)}.ds-metric:focus-visible{outline:3px solid #2684ff;outline-offset:3px}.ds-metric-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ffd67a,#f5b942 55%,#e59d1c);box-shadow:0 10px 20px -8px #c98410}.ds-metric small{display:block;color:#62708a;font:600 .85rem 'Open Sans',sans-serif}.ds-metric strong{font:800 2rem/1.1 Montserrat,sans-serif;letter-spacing:-.03em;color:#06243a}"
+    },
+    {
+      "name": "Chapter Pass",
+      "kind": "custom",
+      "refersTo": "chapter-pass",
+      "description": "Tarjeta de firma de la campaña que flota sobre la noche.",
+      "html": "<div class=\"ds-night\"><aside class=\"ds-pass\"><span class=\"ds-pass-top\">PREPARA TU SIGUIENTE CAPÍTULO</span><div class=\"ds-pass-year\">2027<span>INGRESO A LA DOCENCIA</span></div></aside></div>",
+      "css": ".ds-night{padding:40px;background:#071f35}.ds-pass{max-width:320px;padding:25px 28px 17px;border:1px solid #fff;border-radius:16px;background:#eff9f5;color:#10374a;box-shadow:0 40px 80px -30px rgb(0 0 0 / 65%);transform:rotate(2deg);transition:transform .3s cubic-bezier(.22,1,.36,1)}.ds-pass:hover{transform:rotate(0)}.ds-pass-top{font:800 .58rem/1.6 Montserrat,sans-serif;letter-spacing:.15em}.ds-pass-year{padding:10px 0 12px;font:800 5rem/1 Montserrat,sans-serif;letter-spacing:-.09em;color:#12504d}.ds-pass-year span{display:block;margin-top:9px;font:800 .62rem Montserrat,sans-serif;letter-spacing:.16em}"
+    },
+    {
+      "name": "Admin Sidebar Link",
+      "kind": "nav",
+      "description": "Enlace del menú lateral nocturno con estado activo dorado.",
+      "html": "<nav class=\"ds-side\"><a class=\"ds-side-link\" href=\"#\">Inscripciones</a><a class=\"ds-side-link is-active\" href=\"#\">Resumen</a></nav>",
+      "css": ".ds-side{display:grid;gap:5px;width:220px;padding:16px;background:linear-gradient(180deg,#05223a,#041726)}.ds-side-link{position:relative;display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:12px;color:#b8cad7;font:600 .82rem Montserrat,sans-serif;text-decoration:none;transition:background .24s,color .24s}.ds-side-link:hover{background:rgba(255,255,255,.06);color:#fff}.ds-side-link:focus-visible{outline:3px solid #2684ff;outline-offset:3px}.ds-side-link.is-active{color:#fff;background:linear-gradient(90deg,rgba(245,185,66,.22),rgba(245,185,66,.04));box-shadow:inset 0 0 0 1px rgba(245,185,66,.28)}.ds-side-link.is-active::before{content:'';position:absolute;left:-16px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:#f5b942;box-shadow:0 0 14px rgba(245,185,66,.7)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El siguiente capítulo",
+    "overview": "YES EMS se diseña como un pase hacia el futuro del docente. La portada vive de noche: un azul marino profundo con una retícula tenue, sobre el que flota una tarjeta clara (el pase «2027») rodeada de figuras 3D brillantes. Todo apunta hacia adelante: titulares enormes y apretados, un subrayado amarillo que firma la palabra clave y un botón verde menta que invita a dar el paso. El tono es optimista y con impulso, nunca solemne.\n\nLa misma noche azul organiza la administración, pero ahí el impulso se convierte en claridad: el menú lateral oscuro sostiene un lienzo claro y frío, con tarjetas que flotan sobre sombras amplias y suaves. El encabezado del panel repite la escena 3D como recordatorio de marca; el resto es trabajo, tablas y pendientes que se leen de un vistazo.\n\nSe rechaza explícitamente el aspecto de trámite de gobierno, lo escolar infantil (colores de primaria, caricaturas, estilo de libro de texto), las portadas blancas genéricas y el exceso de efectos: el 3D y los brillos son acento y nunca tapan el contenido ni distraen en lo operativo.",
+    "keyCharacteristics": [
+      "Noche azul profunda como base de marca; superficies claras que flotan encima.",
+      "Titulares Montserrat extrabold con tracking negativo; cuerpo Open Sans legible.",
+      "Un acento por superficie: verde menta y amarillo en lo público, dorado en lo administrativo.",
+      "Profundidad elevada: sombras amplias y difusas, tarjetas que parecen flotar.",
+      "Figuras 3D (Three.js) como firma, solo en el encabezado de cada superficie."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Cada superficie usa un solo acento de interfaz: verde menta (con su subrayado amarillo) en lo público, dorado en lo administrativo. Botones, etiquetas y estados activos nunca mezclan ambos; solo la escena 3D puede incluir un toque del otro tono.",
+        "section": "colors"
+      },
+      {
+        "name": "The Night Cover Rule",
+        "body": "La portada pública siempre abre sobre la noche azul; las superficies claras flotan encima, nunca la reemplazan.",
+        "section": "colors"
+      },
+      {
+        "name": "The Poster Headline Rule",
+        "body": "Los titulares grandes siempre llevan tracking negativo (-0.04em o más apretado); un titular Montserrat con tracking neutro se ve genérico.",
+        "section": "typography"
+      },
+      {
+        "name": "The Floating Card Rule",
+        "body": "Toda tarjeta clara flota: sombra amplia y difusa, y al pasar el cursor se eleva 2–6px. Nada se apoya plano sobre el fondo.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** abrir la portada pública sobre Noche (#071f35) con superficies claras flotando encima.",
+      "**Do** usar un solo acento de interfaz por superficie: Verde menta (#c4eea0) en lo público, Dorado administrativo (#f5b942) en el panel.",
+      "**Do** apretar los titulares Montserrat con tracking negativo (-0.04em a -0.065em).",
+      "**Do** elevar las tarjetas con sombras difusas teñidas de marino y un ligero ascenso al pasar el cursor.",
+      "**Do** limitar la escena 3D al encabezado de la superficie y respetar `prefers-reduced-motion`.",
+      "**Do** usar las variables de `tokens.css` (colores, radios, espaciado, `--ease` cubic-bezier(.22,1,.36,1)) en lugar de valores sueltos."
+    ],
+    "donts": [
+      "**Don't** darle aspecto de trámite de gobierno: nada de grises burocráticos, sellos ni formularios oficiales.",
+      "**Don't** usar estética escolar infantil: colores de primaria, caricaturas o estilo de libro de texto.",
+      "**Don't** convertir la portada en una página blanca genérica.",
+      "**Don't** dejar que el 3D o los brillos tapen texto, compitan con los pendientes del panel o aparezcan en tablas y formularios.",
+      "**Don't** mezclar Verde menta y Dorado como acentos de interfaz (botones, etiquetas, estados activos) en la misma pantalla.",
+      "**Don't** usar sombras negras duras ni tarjetas planas sin elevación."
+    ]
+  }
+}
