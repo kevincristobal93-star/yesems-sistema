@@ -354,3 +354,9 @@
   .panel-modern main .catalog-tile:hover { transform: none; }
   .panel-modern main .panel-aula-open:hover::after { transform: none; }
 }
+
+/* Mis cursos: sin filtros de categoría ni modalidad; la búsqueda ocupa todo el ancho. */
+.panel-modern #teacher-catalog #catalog-chips,
+.panel-modern #teacher-catalog .catalog-filters label:has(#category),
+.panel-modern #teacher-catalog .catalog-filters label:has(#modality) { display: none; }
+.panel-modern #teacher-catalog .filter-panel.catalog-filters { grid-template-columns: minmax(0, 1fr); }

@@ -46,7 +46,7 @@ function renderCompletion(items, profile) {
   const needsPayment=pending && !paymentComplete(pending) && !pending.tiene_pago_pendiente;
   const href=pending?`./pago.html?inscripcion=${encodeURIComponent(pending.id_inscripcion)}`
     :needsProfile?'./inscripcion.html?modo=perfil'
-      :needsCourse?`./inscripcion.html?curso=${encodeURIComponent(validCourse)}`:'./catalogo-alumno.html';
+      :needsCourse?`./inscripcion.html?curso=${encodeURIComponent(validCourse)}`:'./panel.html?vista=cursos';
   const detail=needsCourse || !pending?'Datos pendientes: tener una cuenta no significa estar inscrito. Completa o revisa tu ficha, confirma el curso y continúa al pago.':'Tu inscripción está pendiente de pago. Paga en efectivo o transferencia y sube tu comprobante; administración confirmará cuando reciba el importe completo.';
   const content=`<p class="eyebrow">SIGUIENTE PASO</p><h2>Completa tu inscripción</h2><p>${detail}</p><a class="payment-button" href="${href}">${pending && !needsCourse?'Continuar con mi pago':'Continuar inscripción'}</a>`;
   banner.innerHTML=content;
@@ -74,7 +74,10 @@ function renderCompletion(items, profile) {
     dialog.querySelector('a').textContent='Ver cursos';
   }
   dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
+  // El menú del panel intercepta el enlace para cambiar de vista sin recargar; el aviso se cierra al seguirlo.
+  const closeOnLink=event=>{if(event.target.closest?.('.enrollment-prompt a'))dialog.close();};
+  window.addEventListener('click',closeOnLink,true);
+  dialog.addEventListener('close',()=>{window.removeEventListener('click',closeOnLink,true);dialog.remove();});dialog.showModal();
 }
 
 function setupPanelMotion() {
@@ -318,7 +321,7 @@ async function loadPanel() {
     renderActivity(items);
     if (!items.length) {
       PanelAula.render([], apiRequest, token, closeExpiredSession);
-      list.innerHTML = '<div class="empty">Aún no tienes inscripciones. <a href="./catalogo-alumno.html">Explora los cursos disponibles</a> para comenzar.</div>';
+      list.innerHTML = '<div class="empty">Aún no tienes inscripciones. <a href="./panel.html?vista=cursos">Explora los cursos disponibles</a> para comenzar.</div>';
       ListFilters.attach(list, [], {title:'mis inscripciones'});
       document.querySelector('#featured-status').textContent = 'Sin cursos inscritos';
       document.querySelector('#featured-course').className = 'featured-course empty';

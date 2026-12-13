@@ -84,12 +84,12 @@
     const images = publicImages(course);
     const first = images[0];
     const imageUrl = first ? `https://yesems-sistema-1.onrender.com/api/cursos/${encodeURIComponent(course.id_curso)}/imagenes/${first.id_imagen}` : '';
-    return `<button class="course-detail-close" type="button" data-close-details aria-label="Cerrar información del curso">×</button>
+    return `<button class="course-detail-close" type="button" data-close-details aria-label="Cerrar información del curso"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <div class="course-detail-layout">
         <div class="course-detail-media">
           <div class="course-detail-stage">
             ${first ? `<img class="course-detail-photo" src="${imageUrl}" alt="${escapeHtml(first.titulo)}" loading="eager">` : `<div class="course-detail-placeholder">${icon(course)}<strong>Explora ${escapeHtml(course.nombre || 'este curso')}</strong><span>Las imágenes de presentación aparecerán aquí cuando administración las publique.</span></div>`}
-            ${images.length > 1 ? '<button class="course-detail-arrow course-detail-arrow--prev" type="button" data-gallery-step="-1" aria-label="Imagen anterior">←</button><button class="course-detail-arrow course-detail-arrow--next" type="button" data-gallery-step="1" aria-label="Imagen siguiente">→</button>' : ''}
+            ${images.length > 1 ? '<button class="course-detail-arrow course-detail-arrow--prev" type="button" data-gallery-step="-1" aria-label="Imagen anterior"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><button class="course-detail-arrow course-detail-arrow--next" type="button" data-gallery-step="1" aria-label="Imagen siguiente"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>' : ''}
           </div>
           <div class="course-detail-media-footer"><span data-gallery-caption>${first ? `${escapeHtml(first.titulo)} · Imagen 1 de ${images.length}` : 'Vista previa del curso'}</span>
             <div class="course-detail-dots">${images.map((item,index) => `<button type="button" data-gallery-index="${index}" aria-label="Ver imagen ${index + 1}: ${escapeHtml(item.titulo)}" aria-current="${index === 0}"></button>`).join('')}</div>
