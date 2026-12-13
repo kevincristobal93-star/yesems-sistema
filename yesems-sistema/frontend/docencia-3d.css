@@ -1,22 +1,67 @@
-/* Escena 3D alrededor de la tarjeta «2027» en la portada de cursos (vendor/scene-3d.js). */
-.docencia-stage { position: relative; isolation: isolate; }
-.docencia-stage > .docencia-pass { z-index: 1; }
-.docencia-3d {
-  position: absolute; z-index: 0; inset: -90px -110px; width: calc(100% + 220px); height: calc(100% + 180px);
+/* Portada de cursos: escena 3D en dos capas (src/docencia-3d.js) y la tarjeta «2027» como pase. */
+
+/* Lienzos: cubren todo el encabezado. El de atrás queda bajo el contenido; el de adelante encima,
+   sin capturar clics. Las figuras se anclan a la tarjeta desde JavaScript. */
+.docencia > canvas.docencia-3d {
+  position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease);
 }
-.docencia-3d.is-ready { opacity: 1; }
+.docencia > canvas.docencia-3d--back { z-index: 0; }
+.docencia > canvas.docencia-3d--front { z-index: 2; }
+.docencia.has-3d > canvas.docencia-3d { opacity: 1; }
+.docencia > :not(canvas) { z-index: 1; }
 
-/* Profundidad extra para que la tarjeta parezca flotar entre las figuras. */
+/* ---------- La tarjeta como pase */
+.docencia-stage {
+  position: relative; z-index: 1;
+  perspective: 1100px;
+  /* La sombra va en el contenedor: la máscara de las muescas recortaría un box-shadow. */
+  filter: drop-shadow(0 34px 38px rgb(0 0 0 / 42%)) drop-shadow(0 8px 12px rgb(0 0 0 / 22%));
+}
 .docencia-stage > .docencia-pass {
-  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 60%);
+  --notch: 13px;
+  box-shadow: none;
+  transform: rotate(2deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-origin: 50% 50%;
+  /* Muescas del boleto a la altura de la línea punteada (--notch-y lo mide el script). */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--notch-y, 50%), #0000 97%, #000) ,
+    radial-gradient(circle var(--notch) at 100% var(--notch-y, 50%), #0000 97%, #000);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--notch-y, 50%), #0000 97%, #000) ,
+    radial-gradient(circle var(--notch) at 100% var(--notch-y, 50%), #0000 97%, #000);
+  mask-composite: intersect;
+}
+.docencia-stage > .docencia-pass:hover { transform: rotate(2deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); }
+.docencia.has-3d .docencia-pass { transition: none; }
+
+/* Brillo de laminado que se desliza con el puntero. */
+.docencia-stage > .docencia-pass::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent calc(var(--sheen, 50%) - 22%), rgb(255 255 255 / 55%) var(--sheen, 50%), transparent calc(var(--sheen, 50%) + 22%));
+  mix-blend-mode: soft-light; opacity: .7;
 }
 
-/* En celular la tarjeta ocupa todo el ancho: las figuras van en una franja arriba de ella. */
+/* La línea punteada une las dos muescas de borde a borde. */
+.docencia-stage .docencia-start { margin: 0 -28px; padding-left: 28px; padding-right: 28px; border-top: 2px dashed #b5cdc7; }
+
+/* Rótulos de la tarjeta: nada por debajo de 11px. */
+.docencia-stage .docencia-pass-top { font-size: .68rem; letter-spacing: .12em; }
+.docencia-stage .docencia-year > span { font-size: .7rem; }
+.docencia-stage .docencia-calendar small { font-size: .68rem; }
+.docencia-stage .docencia-start div > span { font-size: .7rem; }
+.docencia-stage .docencia-start div > small { font-size: .78rem; }
+.docencia-stage .docencia-investment > span { font-size: .7rem; }
+.docencia-stage .docencia-investment > small { font-size: .76rem; }
+.docencia-stage .docencia-installments { font-size: .76rem; }
+
 @media (max-width: 700px) {
-  .docencia-stage { padding-top: 200px; }
-  .docencia-3d { inset: 0 -24px auto; width: calc(100% + 48px); height: 220px; }
+  .docencia-stage { margin: 18px 10px 0; }
+  .docencia-stage > .docencia-pass,
+  .docencia-stage > .docencia-pass:hover { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .docencia-3d { transition: none; }
+  .docencia > canvas.docencia-3d { transition: none; }
+  .docencia-stage > .docencia-pass, .docencia-stage > .docencia-pass:hover { transform: rotate(2deg); }
 }

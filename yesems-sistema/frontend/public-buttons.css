@@ -1,0 +1,64 @@
+/* Botones de la portada pública: navegación de cabecera y acciones del encabezado de campaña. */
+
+/* ---------- Cabecera: enlaces discretos en píldora, una sola acción rellena */
+.system-topbar--public .system-actions { gap: 4px; }
+.system-topbar--public .system-actions > a:not(.system-action--primary) {
+  min-height: 44px; padding: 10px 16px; border-color: transparent; border-radius: var(--radius-pill);
+  background: transparent; box-shadow: none; color: var(--navy) !important;
+}
+.system-topbar--public .system-actions > a:not(.system-action--primary):hover {
+  border-color: transparent; background: #eaf3f6; box-shadow: none; color: var(--blue) !important; transform: none;
+}
+.system-topbar--public .system-actions > a.active:not(.system-action--primary) { background: #e3f0f4; color: var(--blue) !important; }
+.system-topbar--public .system-actions > .system-action--primary {
+  gap: 8px; min-height: 46px; margin-left: 8px; padding: 10px 20px 10px 16px; border-radius: var(--radius-pill);
+  box-shadow: 0 8px 18px -8px rgb(23 107 135 / 60%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.system-topbar--public .system-actions > .system-action--primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -10px rgb(16 84 108 / 70%), inset 0 1px 0 rgb(255 255 255 / 18%); }
+.system-topbar--public .system-actions > .system-action--primary:active { transform: translateY(0); }
+.system-topbar--public .system-actions > a:focus-visible { outline: 3px solid #2684ff; outline-offset: 3px; }
+
+/* El titular cabe en dos líneas también en pantallas de 1280–1440px. */
+@media (min-width: 701px) { .docencia h1 { font-size: clamp(2.7rem, 4.3vw, 4.25rem); } }
+
+/* ---------- Acción principal: píldora verde menta con ícono de WhatsApp y flecha en círculo */
+.docencia .docencia-cta {
+  gap: 12px; min-height: 60px; padding: 8px 8px 8px 20px; border: 0; border-radius: var(--radius-pill);
+  background: #c4eea0; color: #0d2a24; font: 800 .95rem "Montserrat", sans-serif; text-decoration: none;
+  box-shadow: 0 14px 28px -12px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 65%);
+  transition: transform var(--duration-normal) var(--ease), background var(--duration-normal) var(--ease), box-shadow var(--duration-normal) var(--ease);
+}
+.docencia .docencia-cta > span { font-size: inherit; }
+.docencia-cta-icon { flex: none; }
+.docencia .docencia-cta > .docencia-cta-arrow {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: 10px; border-radius: 50%;
+  background: #0b2f3f; color: #c4eea0; transition: transform .35s var(--ease);
+}
+.docencia .docencia-cta:hover { background: #d4f7b6; transform: translateY(-2px); box-shadow: 0 20px 36px -14px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(255 255 255 / 65%); }
+.docencia .docencia-cta:hover > .docencia-cta-arrow { transform: translate(2px, -2px) rotate(-8deg); }
+.docencia .docencia-cta:active { transform: translateY(0); }
+
+/* ---------- Acción secundaria: píldora con contorno */
+.docencia .docencia-more {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px;
+  border: 1px solid rgb(255 255 255 / 24%); border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 4%); color: #e3f0f4; font: 700 .88rem "Montserrat", sans-serif; text-decoration: none;
+  transition: border-color var(--duration-normal) var(--ease), background var(--duration-normal) var(--ease), color var(--duration-normal) var(--ease);
+}
+.docencia .docencia-more svg { transition: transform var(--duration-normal) var(--ease); }
+.docencia .docencia-more:hover { border-color: rgb(196 238 160 / 60%); background: rgb(196 238 160 / 8%); color: #c4eea0; }
+.docencia .docencia-more:hover svg { transform: translateY(2px); }
+
+@media (max-width: 700px) {
+  .docencia .docencia-actions { flex-direction: column; align-items: stretch; gap: 12px; }
+  .docencia .docencia-cta { justify-content: space-between; }
+  .docencia .docencia-more { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docencia .docencia-cta, .docencia .docencia-cta:hover, .docencia .docencia-cta:hover > .docencia-cta-arrow { transform: none; }
+}
+
+/* Textos de apoyo del encabezado: mínimo legible (12–13px). */
+.docencia .docencia-contact { font-size: .8rem; }
+.docencia .docencia-benefits strong { font-size: .84rem; }
+.docencia .docencia-benefits div div > span { font-size: .78rem; }

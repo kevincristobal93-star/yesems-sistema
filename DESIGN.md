@@ -77,8 +77,21 @@ components:
   button-chapter-cta:
     backgroundColor: "{colors.chapter-mint}"
     textColor: "#102b2b"
-    rounded: "{rounded.sm}"
-    padding: "17px 23px"
+    rounded: "{rounded.pill}"
+    padding: "8px 8px 8px 20px"
+    height: "60px"
+  button-chapter-secondary:
+    backgroundColor: "rgb(255 255 255 / 4%)"
+    textColor: "#e3f0f4"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "52px"
+  button-public-nav:
+    backgroundColor: "transparent"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.pill}"
+    padding: "10px 16px"
+    height: "44px"
   button-header-action:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ocean-blue}"
@@ -189,7 +202,7 @@ Profundidad elevada y flotante: las superficies claras se separan del fondo con 
 - `0 8px 24px rgb(13 61 89 / 10%)` (shadow-md): tarjetas de curso y barra superior.
 - `0 20px 48px rgb(13 61 89 / 16%)` (shadow-lg): diálogos y elementos destacados.
 - `0 1px 2px rgb(13 61 89 / 5%), 0 8px 28px -10px rgb(13 61 89 / 16%)` (admin-card): tarjetas del panel; al pasar el cursor sube a `0 22px 44px -16px rgb(13 61 89 / 28%)`.
-- `0 40px 80px -30px rgb(0 0 0 / 65%)` (chapter-pass): la tarjeta «2027» sobre la noche.
+- `drop-shadow(0 34px 38px rgb(0 0 0 / 42%)) drop-shadow(0 8px 12px rgb(0 0 0 / 22%))` (chapter-pass): la tarjeta «2027» sobre la noche; va en el contenedor porque la máscara de las muescas recortaría un box-shadow.
 
 ### Named Rules
 **The Floating Card Rule.** Toda tarjeta clara flota: sombra amplia y difusa, y al pasar el cursor se eleva 2–6px. Nada se apoya plano sobre el fondo.
@@ -203,8 +216,10 @@ Esquinas suavemente redondeadas que crecen con el tamaño del objeto: 8px en bot
 ### Buttons
 Directos y con peso: texto Montserrat 700, nunca en mayúsculas sostenidas.
 - **Primario:** Azul océano con texto blanco, esquinas de 8px; hover a Azul océano profundo. En el panel lleva un degradado de turquesa a marino y una sombra azul suave.
-- **CTA del capítulo:** Verde menta con texto #102b2b, 17px 23px de relleno, flecha ↗ a la derecha; hover más claro (#d9ffb9) y se eleva 3px.
-- **Acción de barra superior:** blanco con borde #d6e3eb, texto azul océano, 44px de alto, esquinas de 11px; la variante primaria se rellena de azul océano.
+- **CTA del capítulo:** píldora verde menta de 60px con texto #0d2a24, ícono SVG de WhatsApp a la izquierda y una flecha SVG dentro de un círculo marino (#0b2f3f) a la derecha; sombra neutra con desplazamiento (nunca halo de color). Hover más claro (#d4f7b6), se eleva 2px y la flecha se desplaza en diagonal.
+- **Secundario del capítulo:** píldora de 52px con contorno blanco al 24 % y chevron SVG; hover con contorno y texto verde menta.
+- **Navegación pública:** enlaces de texto en píldora sin borde; hover y activo con tinte #eaf3f6 / #e3f0f4. «Iniciar sesión» es la única acción rellena (azul océano, píldora, ícono SVG). Solo íconos SVG, nunca flechas de texto.
+- **Acción de barra superior (panel):** blanco con borde #d6e3eb, texto azul océano, 44px de alto, esquinas de 11px; la variante primaria se rellena de azul océano.
 - **Deshabilitado:** opacidad 0.65 y cursor de espera.
 - **Foco:** anillo de 3px #2684ff con 3px de separación (amarillo #f5d75c dentro de la portada oscura).
 
@@ -223,10 +238,12 @@ Píldoras de 6px 10px, texto 0.75rem en 700, con un punto de 6px del color del e
 - **Barra superior:** fija, blanca translúcida con desenfoque, marca con logo de 56px y acciones a la derecha.
 
 ### Chapter Pass (componente de firma)
-La tarjeta clara que anuncia la campaña sobre la noche: papel #eff9f5, tinta #12504d, año enorme en Montserrat 800 con tracking -0.09em, fecha de inicio en un calendario pequeño y la inversión en un bloque marino. Gira 2° y flota entre las figuras 3D.
+La tarjeta clara que anuncia la campaña sobre la noche: papel #eff9f5, tinta #12504d, año enorme en Montserrat 800 con tracking -0.09em, fecha de inicio en un calendario pequeño y la inversión en un bloque marino. Es un boleto: muescas laterales a la altura de la línea punteada (máscara CSS, --notch-y), sombra como drop-shadow en .docencia-stage, brillo de laminado que sigue al puntero y una inclinación 3D suave (--tilt-x/--tilt-y) sobre su giro de 2°. Ningún rótulo baja de 11px.
 
 ### 3D Scene (componente de firma)
-Figuras de vidrio y metal pulido (icosaedro facetado con anillo, nudo, cubo redondeado, esferas, octaedro y una órbita) que flotan y reaccionan suavemente al cursor. Usa los colores de la superficie (dorado en el panel, verde menta y amarillo en la portada). Fuente en `yesems-sistema/frontend/src/scene-3d.js`, variantes por `data-scene-3d`; se pausa fuera de pantalla y queda quieta con movimiento reducido.
+Figuras de vidrio y metal pulido (icosaedro facetado con anillo, nudo, cubo redondeado, esferas, octaedro y una órbita) que flotan y reaccionan suavemente al cursor. Usa los colores de la superficie (dorado en el panel, verde menta y amarillo en la portada). Fuente en `yesems-sistema/frontend/src/scene-3d.js` (panel, `data-scene-3d`) y `src/docencia-3d.js` (portada, `data-docencia-3d`); se pausa fuera de pantalla y queda quieta con movimiento reducido.
+
+En la portada la escena se ancla a la tarjeta: mide su posición y coloca cada figura en coordenadas de pantalla, así nunca queda cortada. Usa dos lienzos con la misma cámara, uno detrás de la tarjeta y otro delante: la órbita elíptica rodea la tarjeta y su mitad cercana (con dos cuentas) cruza por delante, igual que el cubo pequeño y el punto. Se compila con `npm run build:3d` a `vendor/scene-3d.js`, que se commitea.
 
 ## Do's and Don'ts
 

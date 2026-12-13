@@ -1,6 +1,6 @@
 // Escenas 3D decorativas: encabezado del panel admin (data-scene-3d="admin") y portada de cursos
-// (data-scene-3d="docencia"). Fuente: se compila con `npm run build:3d` a vendor/scene-3d.js y ese
-// archivo se commitea (Render no ejecuta este build).
+// (src/docencia-3d.js, [data-docencia-3d]). Fuente: se compila con `npm run build:3d` a vendor/scene-3d.js
+// y ese archivo se commitea (Render no ejecuta este build).
 import {
   ACESFilmicToneMapping, AmbientLight, BufferGeometry, Clock, Color, DirectionalLight, Float32BufferAttribute,
   Group, IcosahedronGeometry, Mesh, MeshPhysicalMaterial, OctahedronGeometry, PerspectiveCamera, PMREMGenerator,
@@ -9,6 +9,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { mountDocencia } from './docencia-3d.js';
 
 const BRAND = { gold: 0xf5b942, sky: 0x2495a7, blue: 0x176b87, mint: 0xc5efa8, white: 0xf4f8fb, lime: 0xc4eea0, yellow: 0xf5d75c, teal: 0x12504d };
 
@@ -27,31 +28,6 @@ const PRESETS = {
       ['dot', BRAND.mint, [-0.9, 1.75, 0.8], 1.4],
       ['cube', BRAND.sky, [0.95, -1.8, 0.9], 1.25],
     ],
-  },
-  // Las figuras rodean la tarjeta «2027», que queda al centro del lienzo y tapa lo que está detrás.
-  docencia: {
-    camera: 12,
-    narrowCamera: 12,
-    core: { size: 0.55, pos: [-3.05, 2.35, 0], color: BRAND.yellow },
-    ring: { radius: 0.9, color: BRAND.lime },
-    orbit: { radius: 3.7, pos: [0, 0, -1.5] },
-    satellites: [
-      ['knot', BRAND.lime, [-3.15, -0.3, 0.3], 0.9],
-      ['box', BRAND.white, [2.65, 3.75, -0.3], 0.6],
-      ['sphere', BRAND.sky, [2.75, -2.2, 0.4], 0.75],
-      ['octa', BRAND.yellow, [-2.75, -3.05, 0.5], 1.1],
-      ['dot', BRAND.lime, [0.4, 4.2, 0.6], 1.4],
-      ['cube', BRAND.sky, [-1.7, -4.0, 0.8], 1.25],
-    ],
-    // En celular el lienzo es una franja ancha arriba de la tarjeta: las figuras se agrupan.
-    wide: {
-      camera: 7.6,
-      coreScale: 1.9,
-      orbitScale: 0.58,
-      core: [0, 0, 0],
-      orbit: [0, 0, 0],
-      satellites: [[-2.55, 0.95, -0.6], [2.6, 1.0, -0.3], [2.15, -1.25, 0.5], [-2.1, -1.2, 0.35], [-0.9, 1.75, 0.8], [0.95, -1.8, 0.9]],
-    },
   },
 };
 
@@ -223,5 +199,11 @@ function mount(canvas) {
 }
 
 const canvases = document.querySelectorAll('[data-scene-3d]');
-if (supportsWebGL()) canvases.forEach(mount);
-else canvases.forEach((canvas) => canvas.remove());
+const docencia = document.querySelector('[data-docencia-3d]');
+if (supportsWebGL()) {
+  canvases.forEach(mount);
+  if (docencia) mountDocencia(docencia);
+} else {
+  canvases.forEach((canvas) => canvas.remove());
+  docencia?.querySelectorAll('[data-docencia-layer]').forEach((canvas) => canvas.remove());
+}
