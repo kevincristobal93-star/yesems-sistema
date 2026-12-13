@@ -29,6 +29,21 @@ const PRESETS = {
       ['cube', BRAND.sky, [0.95, -1.8, 0.9], 1.25],
     ],
   },
+  // Panel del docente: misma composición con los colores del capítulo (menta y amarillo).
+  docente: {
+    camera: 7.4,
+    core: { size: 1.0, pos: [0, 0, 0], color: BRAND.yellow },
+    ring: { radius: 1.7, color: BRAND.lime },
+    orbit: { radius: 2.1, pos: [0, 0, 0] },
+    satellites: [
+      ['knot', BRAND.lime, [-2.5, 0.9, -0.6], 0.9],
+      ['box', BRAND.white, [2.55, 1.0, -0.3], 0.6],
+      ['sphere', BRAND.sky, [2.15, -1.2, 0.5], 0.75],
+      ['octa', BRAND.yellow, [-2.1, -1.2, 0.35], 1.1],
+      ['dot', BRAND.lime, [-0.9, 1.7, 0.8], 1.4],
+      ['cube', BRAND.sky, [0.95, -1.75, 0.9], 1.25],
+    ],
+  },
 };
 
 const SHAPES = {

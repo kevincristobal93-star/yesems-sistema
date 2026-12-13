@@ -132,7 +132,7 @@ components:
 
 YES EMS se diseña como un pase hacia el futuro del docente. La portada vive de noche: un azul marino profundo con una retícula tenue, sobre el que flota una tarjeta clara (el pase «2027») rodeada de figuras 3D brillantes. Todo apunta hacia adelante: titulares enormes y apretados, un subrayado amarillo que firma la palabra clave y un botón verde menta que invita a dar el paso. El tono es optimista y con impulso, nunca solemne.
 
-La misma noche azul organiza la administración, pero ahí el impulso se convierte en claridad: el menú lateral oscuro sostiene un lienzo claro y frío, con tarjetas que flotan sobre sombras amplias y suaves. El encabezado del panel repite la escena 3D como recordatorio de marca; el resto es trabajo, tablas y pendientes que se leen de un vistazo.
+La misma noche azul organiza la administración y el panel del docente (`panel-modern.css`, con acento menta), pero ahí el impulso se convierte en claridad: el menú lateral oscuro sostiene un lienzo claro y frío, con tarjetas que flotan sobre sombras amplias y suaves. El encabezado del panel repite la escena 3D como recordatorio de marca; el resto es trabajo, tablas y pendientes que se leen de un vistazo.
 
 Se rechaza explícitamente el aspecto de trámite de gobierno, lo escolar infantil (colores de primaria, caricaturas, estilo de libro de texto), las portadas blancas genéricas y el exceso de efectos: el 3D y los brillos son acento y nunca tapan el contenido ni distraen en lo operativo.
 
@@ -166,7 +166,7 @@ Una noche azul con destellos: marinos profundos dominan, los azules océano hace
 - Estados: **Peligro** (#b42318), **Éxito** (#177447), **Advertencia** (#805900), cada uno con su fondo suave en `tokens.css`.
 
 ### Named Rules
-**The One Accent Rule.** Cada superficie usa un solo acento de interfaz: verde menta (con su subrayado amarillo) en lo público, dorado en lo administrativo. Botones, etiquetas y estados activos nunca mezclan ambos; solo la escena 3D puede incluir un toque del otro tono.
+**The One Accent Rule.** Cada superficie usa un solo acento de interfaz: verde menta (con su subrayado amarillo) en lo público y en el panel del docente, dorado en lo administrativo. Botones, etiquetas y estados activos nunca mezclan ambos; solo la escena 3D puede incluir un toque del otro tono.
 
 **The Night Cover Rule.** La portada pública siempre abre sobre la noche azul; las superficies claras flotan encima, nunca la reemplazan.
 
@@ -241,7 +241,7 @@ Píldoras de 6px 10px, texto 0.75rem en 700, con un punto de 6px del color del e
 La tarjeta clara que anuncia la campaña sobre la noche: papel #eff9f5, tinta #12504d, año enorme en Montserrat 800 con tracking -0.09em, fecha de inicio en un calendario pequeño y la inversión en un bloque marino. Es un boleto: muescas laterales a la altura de la línea punteada (máscara CSS, --notch-y), sombra como drop-shadow en .docencia-stage, brillo de laminado que sigue al puntero y una inclinación 3D suave (--tilt-x/--tilt-y) sobre su giro de 2°. Ningún rótulo baja de 11px.
 
 ### 3D Scene (componente de firma)
-Figuras de vidrio y metal pulido (icosaedro facetado con anillo, nudo, cubo redondeado, esferas, octaedro y una órbita) que flotan y reaccionan suavemente al cursor. Usa los colores de la superficie (dorado en el panel, verde menta y amarillo en la portada). Fuente en `yesems-sistema/frontend/src/scene-3d.js` (panel, `data-scene-3d`) y `src/docencia-3d.js` (portada, `data-docencia-3d`); se pausa fuera de pantalla y queda quieta con movimiento reducido.
+Figuras de vidrio y metal pulido (icosaedro facetado con anillo, nudo, cubo redondeado, esferas, octaedro y una órbita) que flotan y reaccionan suavemente al cursor. Usa los colores de la superficie (dorado en el panel, verde menta y amarillo en la portada). Fuente en `yesems-sistema/frontend/src/scene-3d.js` (paneles, `data-scene-3d="admin"` y `data-scene-3d="docente"`) y `src/docencia-3d.js` (portada, `data-docencia-3d`); se pausa fuera de pantalla y queda quieta con movimiento reducido.
 
 En la portada la escena se ancla a la tarjeta: mide su posición y coloca cada figura en coordenadas de pantalla, así nunca queda cortada. Usa dos lienzos con la misma cámara, uno detrás de la tarjeta y otro delante: la órbita elíptica rodea la tarjeta y su mitad cercana (con dos cuentas) cruza por delante, igual que el cubo pequeño y el punto. Se compila con `npm run build:3d` a `vendor/scene-3d.js`, que se commitea.
 

@@ -11943,92 +11943,180 @@ var dc = {
 	lime: 12906144,
 	yellow: 16111452,
 	teal: 1200205
-}, fc = { admin: {
-	camera: 7.4,
-	core: {
-		size: 1.05,
-		pos: [
-			0,
-			0,
-			0
-		],
-		color: dc.gold
-	},
-	ring: {
-		radius: 1.75,
-		color: dc.mint
-	},
-	orbit: {
-		radius: 2.15,
-		pos: [
-			0,
-			0,
-			0
-		]
-	},
-	satellites: [
-		[
-			"knot",
-			dc.sky,
-			[
-				-2.55,
-				.95,
-				-.6
+}, fc = {
+	admin: {
+		camera: 7.4,
+		core: {
+			size: 1.05,
+			pos: [
+				0,
+				0,
+				0
 			],
-			.9
-		],
-		[
-			"box",
-			dc.white,
+			color: dc.gold
+		},
+		ring: {
+			radius: 1.75,
+			color: dc.mint
+		},
+		orbit: {
+			radius: 2.15,
+			pos: [
+				0,
+				0,
+				0
+			]
+		},
+		satellites: [
 			[
-				2.6,
-				1,
-				-.3
-			],
-			.6
-		],
-		[
-			"sphere",
-			dc.blue,
-			[
-				2.15,
-				-1.25,
-				.5
-			],
-			.75
-		],
-		[
-			"octa",
-			dc.gold,
-			[
-				-2.1,
-				-1.2,
-				.35
-			],
-			1.1
-		],
-		[
-			"dot",
-			dc.mint,
-			[
-				-.9,
-				1.75,
-				.8
-			],
-			1.4
-		],
-		[
-			"cube",
-			dc.sky,
-			[
-				.95,
-				-1.8,
+				"knot",
+				dc.sky,
+				[
+					-2.55,
+					.95,
+					-.6
+				],
 				.9
 			],
-			1.25
+			[
+				"box",
+				dc.white,
+				[
+					2.6,
+					1,
+					-.3
+				],
+				.6
+			],
+			[
+				"sphere",
+				dc.blue,
+				[
+					2.15,
+					-1.25,
+					.5
+				],
+				.75
+			],
+			[
+				"octa",
+				dc.gold,
+				[
+					-2.1,
+					-1.2,
+					.35
+				],
+				1.1
+			],
+			[
+				"dot",
+				dc.mint,
+				[
+					-.9,
+					1.75,
+					.8
+				],
+				1.4
+			],
+			[
+				"cube",
+				dc.sky,
+				[
+					.95,
+					-1.8,
+					.9
+				],
+				1.25
+			]
 		]
-	]
-} }, pc = {
+	},
+	docente: {
+		camera: 7.4,
+		core: {
+			size: 1,
+			pos: [
+				0,
+				0,
+				0
+			],
+			color: dc.yellow
+		},
+		ring: {
+			radius: 1.7,
+			color: dc.lime
+		},
+		orbit: {
+			radius: 2.1,
+			pos: [
+				0,
+				0,
+				0
+			]
+		},
+		satellites: [
+			[
+				"knot",
+				dc.lime,
+				[
+					-2.5,
+					.9,
+					-.6
+				],
+				.9
+			],
+			[
+				"box",
+				dc.white,
+				[
+					2.55,
+					1,
+					-.3
+				],
+				.6
+			],
+			[
+				"sphere",
+				dc.sky,
+				[
+					2.15,
+					-1.2,
+					.5
+				],
+				.75
+			],
+			[
+				"octa",
+				dc.yellow,
+				[
+					-2.1,
+					-1.2,
+					.35
+				],
+				1.1
+			],
+			[
+				"dot",
+				dc.lime,
+				[
+					-.9,
+					1.7,
+					.8
+				],
+				1.4
+			],
+			[
+				"cube",
+				dc.sky,
+				[
+					.95,
+					-1.75,
+					.9
+				],
+				1.25
+			]
+		]
+	}
+}, pc = {
 	knot: (e) => new Z(new vr(.34, .11, 160, 24), hc(e, { metalness: .45 })),
 	box: (e) => new Z(new Zs(.72, .72, .72, 6, .14), hc(e, {
 		roughness: .18,

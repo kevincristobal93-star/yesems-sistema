@@ -1,0 +1,189 @@
+/* Rediseño moderno del panel del docente. Se carga al final y solo aplica con body.panel-modern.
+   Acento: verde menta del capítulo (el mismo de la portada); el dorado queda para la administración. */
+
+.panel-modern {
+  --pm-bg: #eef3f7;
+  --pm-card: rgba(255, 255, 255, .9);
+  --pm-border: rgba(13, 61, 89, .09);
+  --pm-radius: 20px;
+  --pm-radius-sm: 12px;
+  --pm-shadow: 0 1px 2px rgb(13 61 89 / 5%), 0 8px 28px -10px rgb(13 61 89 / 16%);
+  --pm-shadow-hover: 0 2px 4px rgb(13 61 89 / 6%), 0 22px 44px -16px rgb(13 61 89 / 28%);
+  --pm-mint: #c4eea0;
+  --pm-mint-ink: #0d2a24;
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgb(36 149 167 / 14%), transparent 60%),
+    radial-gradient(700px 420px at 15% 110%, rgb(196 238 160 / 18%), transparent 60%),
+    var(--pm-bg);
+  background-attachment: fixed;
+}
+
+/* ---------- Barra lateral */
+.panel-modern.sidebar-layout #student-drawer {
+  background:
+    radial-gradient(420px 300px at 0% 0%, rgb(36 149 167 / 28%), transparent 70%),
+    radial-gradient(360px 260px at 100% 100%, rgb(196 238 160 / 10%), transparent 70%),
+    linear-gradient(180deg, #05223a, #041726);
+  border-right: 1px solid rgb(255 255 255 / 6%);
+}
+.panel-modern .sidebar-brand { padding: 6px 8px 18px; border-bottom: 1px solid rgb(255 255 255 / 8%); }
+.panel-modern .sidebar-brand small { color: var(--pm-mint); }
+.panel-modern.sidebar-layout .drawer-profile { border-bottom: 1px solid rgb(255 255 255 / 8%); }
+.panel-modern.sidebar-layout .drawer-profile > #drawer-avatar { background: linear-gradient(135deg, #176b87, #0d3d59); box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%); }
+.panel-modern.sidebar-layout .sidebar-group { margin: 22px 12px 8px; color: #8fb0c2; font-size: .68rem; letter-spacing: .14em; }
+.panel-modern.sidebar-layout #student-drawer nav a {
+  min-height: 44px; padding: 10px 12px; border-radius: var(--pm-radius-sm); color: #c2d3de; font-weight: 600;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+.panel-modern.sidebar-layout #student-drawer nav a:hover { background: rgb(255 255 255 / 7%); color: #fff; }
+.panel-modern.sidebar-layout #student-drawer nav a.active {
+  color: var(--pm-mint-ink); background: var(--pm-mint);
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(255 255 255 / 60%);
+}
+.panel-modern .drawer-logout {
+  padding: 12px 14px !important; border: 1px solid rgb(255 255 255 / 12%) !important; border-radius: var(--pm-radius-sm);
+  color: #d7e3e9; background: rgb(255 255 255 / 4%) !important; text-align: center;
+}
+.panel-modern .drawer-logout:hover { background: rgb(255 255 255 / 9%) !important; color: #fff; }
+
+/* ---------- Barra superior translúcida */
+.panel-modern .system-topbar--student {
+  position: sticky; top: 0; z-index: 50;
+  background: rgb(238 243 247 / 74%); border-bottom: 1px solid var(--pm-border); box-shadow: none;
+  backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
+}
+.panel-modern .student-nav > #account-button {
+  border-color: var(--pm-border); background: rgb(255 255 255 / 85%); box-shadow: var(--pm-shadow);
+}
+.panel-modern .student-nav #header-avatar { background: linear-gradient(135deg, #176b87, #0d3d59); }
+.panel-modern .dashboard-view-title { font-weight: 800; letter-spacing: -.02em; color: var(--navy-deep, #082c43); }
+
+/* ---------- Bienvenida con escena 3D */
+.panel-modern .welcome {
+  position: relative; min-height: 300px; padding: 44px 46px; overflow: hidden; isolation: isolate;
+  flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 22px; border-radius: 28px;
+  background:
+    radial-gradient(520px 340px at 78% 40%, rgb(36 149 167 / 50%), transparent 70%),
+    radial-gradient(380px 260px at 95% 100%, rgb(196 238 160 / 16%), transparent 70%),
+    linear-gradient(120deg, #041a2c 0%, #06243a 40%, #0d3d59 100%);
+  box-shadow: 0 30px 60px -30px rgb(6 36 58 / 70%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+.panel-modern .welcome::before { display: none; }
+.panel-modern .welcome::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; width: auto; height: auto; border-radius: 0; pointer-events: none;
+  background-image: linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 72% 50%, #000 10%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 72% 50%, #000 10%, transparent 70%);
+}
+.panel-hero-3d {
+  position: absolute; z-index: 0; top: 0; right: 0; width: 55%; height: 100%;
+  opacity: 0; transition: opacity 1.2s var(--ease); pointer-events: none;
+}
+.panel-hero-3d.is-ready { opacity: 1; }
+.panel-modern .welcome > :not(canvas) { position: relative; z-index: 1; }
+.panel-modern .welcome > div { max-width: 500px; }
+.panel-modern .welcome .eyebrow { color: var(--pm-mint); letter-spacing: .14em; }
+.panel-modern .welcome h1 { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.05; letter-spacing: -.03em; color: #fff; overflow-wrap: anywhere; }
+.panel-modern .welcome h1 #user-name { color: var(--pm-mint); }
+.panel-modern .welcome p:not(.eyebrow) { color: #b7d0dc; }
+.panel-modern .student-folio {
+  display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: var(--radius-pill); background: rgb(4 26 44 / 45%); color: #d7e6ee !important;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.panel-modern .student-folio strong { color: #f5d75c; }
+
+/* Botón del encabezado: píldora menta con flecha en círculo (dibujada con máscara SVG). */
+.panel-modern main .catalog-button {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 6px 6px 20px;
+  border-radius: var(--radius-pill); background: var(--pm-mint); color: var(--pm-mint-ink); font: 800 .9rem Montserrat, sans-serif;
+  box-shadow: 0 14px 28px -12px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 65%);
+}
+.panel-modern main .catalog-button::after {
+  content: ''; flex: none; width: 42px; height: 42px; border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4eea0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center / 18px no-repeat,
+    #0b2f3f;
+  transition: transform .35s var(--ease);
+}
+.panel-modern main .catalog-button:hover { background: #d4f7b6; transform: translateY(-2px); box-shadow: 0 20px 36px -14px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(255 255 255 / 65%); }
+.panel-modern main .catalog-button:hover::after { transform: translate(2px, -2px) rotate(-8deg); }
+.panel-modern main .catalog-button:focus-visible { outline: 3px solid #f5d75c; outline-offset: 3px; }
+
+/* ---------- Indicadores */
+.panel-modern .quick-summary { gap: 18px; }
+.panel-modern .quick-summary article {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center;
+  padding: 22px; border: 1px solid var(--pm-border); border-radius: var(--pm-radius);
+  background: var(--pm-card); box-shadow: var(--pm-shadow); backdrop-filter: blur(10px);
+}
+.panel-modern .quick-summary article::after { display: none; }
+.panel-modern .quick-summary article::before {
+  content: ''; grid-row: span 2; width: 48px; height: 48px; border-radius: 14px;
+  background: var(--icon) center / 22px no-repeat, var(--tone);
+  box-shadow: 0 10px 20px -10px rgb(13 61 89 / 55%), inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.panel-modern .quick-summary article:nth-child(1) {
+  --tone: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z'/%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M8 7h8'/%3E%3C/svg%3E");
+}
+.panel-modern .quick-summary article:nth-child(2) {
+  --tone: linear-gradient(135deg, #ffd67a, #f5b942 55%, #e59d1c);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='2'/%3E%3Cpath d='M2 10h20M6 15h4'/%3E%3C/svg%3E");
+}
+.panel-modern .quick-summary article:nth-child(3) {
+  --tone: linear-gradient(135deg, #3ccf8e, #16805d);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='m8.5 14-1.5 8 5-3 5 3-1.5-8'/%3E%3C/svg%3E");
+}
+.panel-modern .quick-summary span { color: var(--navy-deep, #082c43); font-size: 2rem; letter-spacing: -.03em; line-height: 1.1; }
+.panel-modern .quick-summary small { margin-top: 2px; color: var(--muted); font-weight: 600; }
+.panel-modern .quick-summary article:hover { border-color: rgb(23 107 135 / 20%); box-shadow: var(--pm-shadow-hover); transform: translateY(-4px); }
+
+/* ---------- Tarjetas y secciones */
+.panel-modern #complete-enrollment-banner {
+  border: 1px solid rgb(13 61 89 / 10%); border-radius: var(--pm-radius);
+  background: linear-gradient(120deg, #f4fbec, #ffffff 70%); box-shadow: var(--pm-shadow);
+}
+.panel-modern #complete-enrollment-banner :is(a, button):not(:disabled) { border-radius: var(--radius-pill); }
+.panel-modern .student-journey,
+.panel-modern .profile-card,
+.panel-modern .quick-actions,
+.panel-modern .featured-course,
+.panel-modern .enrollment-card {
+  border: 1px solid var(--pm-border); border-radius: var(--pm-radius); background: var(--pm-card); box-shadow: var(--pm-shadow);
+}
+.panel-modern .student-journey { background: linear-gradient(145deg, #fff, #f6fafc); }
+.panel-modern .journey-heading > p { border-radius: var(--radius-pill); padding: 10px 16px; }
+.panel-modern .journey-steps .is-current > span { border-color: var(--pm-mint); background: var(--pm-mint); color: var(--pm-mint-ink); box-shadow: 0 0 0 6px rgb(196 238 160 / 35%); }
+.panel-modern .featured-course::before { display: none; }
+.panel-modern .featured-course.empty { border-style: dashed; border-color: #c4d6df; background: rgb(255 255 255 / 60%); box-shadow: none; }
+.panel-modern .action-list a { border-radius: var(--pm-radius-sm); border-color: var(--pm-border); background: #fff; }
+.panel-modern .action-list a:hover { border-color: rgb(23 107 135 / 35%); background: #f2f8fa; }
+.panel-modern .activity-dot { background: #9fd77a; box-shadow: 0 0 0 1px #9fd77a; }
+.panel-modern .panel-reload { border-radius: var(--radius-pill); }
+
+/* ---------- Aviso de siguiente paso */
+.panel-modern .enrollment-prompt { border-radius: 24px; padding: 34px; box-shadow: 0 40px 80px -20px rgb(4 23 38 / 55%); }
+.panel-modern .enrollment-prompt::backdrop { background: rgb(4 23 38 / 55%); backdrop-filter: blur(6px); }
+.panel-modern .enrollment-prompt h2 { letter-spacing: -.02em; }
+.panel-modern .enrollment-prompt a { min-height: 52px; display: grid; place-items: center; border-radius: var(--radius-pill); background: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59); font: 800 .92rem Montserrat, sans-serif; box-shadow: 0 12px 24px -12px rgb(13 61 89 / 70%); }
+.panel-modern .enrollment-prompt a:hover { filter: brightness(1.08); }
+.panel-modern .enrollment-prompt button { min-height: 44px; border-radius: var(--radius-pill); font-weight: 700; }
+.panel-modern .enrollment-prompt button:hover { background: #eef6f9; }
+
+/* ---------- Adaptación */
+@media (max-width: 900px) {
+  .panel-modern .welcome { min-height: 0; padding: 220px 28px 28px; }
+  .panel-hero-3d { top: 6px; width: 100%; height: 210px; }
+}
+@media (max-width: 640px) {
+  .panel-modern .welcome { padding: 200px 22px 24px; border-radius: 22px; }
+  .panel-hero-3d { height: 190px; }
+  .panel-modern main .catalog-button { width: 100%; justify-content: space-between; }
+  .panel-modern .quick-summary article { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-hero-3d { transition: none; }
+  .panel-modern main .catalog-button:hover, .panel-modern main .catalog-button:hover::after { transform: none; }
+}

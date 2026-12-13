@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T00:23:57.850Z",
+  "generatedAt": "2026-12-13T00:31:18.173Z",
   "title": "Design System: YES EMS",
   "extensions": {
     "colorMeta": {
@@ -492,7 +492,7 @@
   ],
   "narrative": {
     "northStar": "El siguiente capítulo",
-    "overview": "YES EMS se diseña como un pase hacia el futuro del docente. La portada vive de noche: un azul marino profundo con una retícula tenue, sobre el que flota una tarjeta clara (el pase «2027») rodeada de figuras 3D brillantes. Todo apunta hacia adelante: titulares enormes y apretados, un subrayado amarillo que firma la palabra clave y un botón verde menta que invita a dar el paso. El tono es optimista y con impulso, nunca solemne.\n\nLa misma noche azul organiza la administración, pero ahí el impulso se convierte en claridad: el menú lateral oscuro sostiene un lienzo claro y frío, con tarjetas que flotan sobre sombras amplias y suaves. El encabezado del panel repite la escena 3D como recordatorio de marca; el resto es trabajo, tablas y pendientes que se leen de un vistazo.\n\nSe rechaza explícitamente el aspecto de trámite de gobierno, lo escolar infantil (colores de primaria, caricaturas, estilo de libro de texto), las portadas blancas genéricas y el exceso de efectos: el 3D y los brillos son acento y nunca tapan el contenido ni distraen en lo operativo.",
+    "overview": "YES EMS se diseña como un pase hacia el futuro del docente. La portada vive de noche: un azul marino profundo con una retícula tenue, sobre el que flota una tarjeta clara (el pase «2027») rodeada de figuras 3D brillantes. Todo apunta hacia adelante: titulares enormes y apretados, un subrayado amarillo que firma la palabra clave y un botón verde menta que invita a dar el paso. El tono es optimista y con impulso, nunca solemne.\n\nLa misma noche azul organiza la administración y el panel del docente (`panel-modern.css`, con acento menta), pero ahí el impulso se convierte en claridad: el menú lateral oscuro sostiene un lienzo claro y frío, con tarjetas que flotan sobre sombras amplias y suaves. El encabezado del panel repite la escena 3D como recordatorio de marca; el resto es trabajo, tablas y pendientes que se leen de un vistazo.\n\nSe rechaza explícitamente el aspecto de trámite de gobierno, lo escolar infantil (colores de primaria, caricaturas, estilo de libro de texto), las portadas blancas genéricas y el exceso de efectos: el 3D y los brillos son acento y nunca tapan el contenido ni distraen en lo operativo.",
     "keyCharacteristics": [
       "Noche azul profunda como base de marca; superficies claras que flotan encima.",
       "Titulares Montserrat extrabold con tracking negativo; cuerpo Open Sans legible.",
@@ -503,7 +503,7 @@
     "rules": [
       {
         "name": "The One Accent Rule",
-        "body": "Cada superficie usa un solo acento de interfaz: verde menta (con su subrayado amarillo) en lo público, dorado en lo administrativo. Botones, etiquetas y estados activos nunca mezclan ambos; solo la escena 3D puede incluir un toque del otro tono.",
+        "body": "Cada superficie usa un solo acento de interfaz: verde menta (con su subrayado amarillo) en lo público y en el panel del docente, dorado en lo administrativo. Botones, etiquetas y estados activos nunca mezclan ambos; solo la escena 3D puede incluir un toque del otro tono.",
         "section": "colors"
       },
       {
