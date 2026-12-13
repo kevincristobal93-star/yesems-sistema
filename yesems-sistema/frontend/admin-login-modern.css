@@ -1,0 +1,88 @@
+/* Acceso administrativo con el lenguaje del panel admin (admin-modern.css): noche azul, escena 3D
+   y acento dorado. Se carga después de admin-login.css. */
+
+.admin-access { background: #eef3f7; }
+
+/* ---------- Panel de bienvenida nocturno */
+.admin-access .welcome-panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(620px 460px at 70% 34%, rgb(36 149 167 / 48%), transparent 70%),
+    radial-gradient(420px 320px at 100% 100%, rgb(245 185 66 / 16%), transparent 70%),
+    linear-gradient(140deg, #031524 0%, #05223a 45%, #0d3d59 100%);
+}
+.admin-access .welcome-panel::after {
+  right: auto; bottom: auto; inset: 0; width: auto; height: auto; border: 0; border-radius: 0; z-index: -1;
+  background-image: linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse at 68% 36%, #000 10%, transparent 68%);
+  -webkit-mask-image: radial-gradient(ellipse at 68% 36%, #000 10%, transparent 68%);
+}
+.admin-login-3d {
+  position: absolute; z-index: 0; top: 4%; right: 0; width: 80%; height: 58%;
+  opacity: 0; transition: opacity 1.2s var(--ease); pointer-events: none;
+}
+.admin-login-3d.is-ready { opacity: 1; }
+.admin-access .welcome-panel > :not(canvas) { position: relative; z-index: 1; }
+.admin-access .welcome-copy { margin-top: auto; }
+.admin-access .welcome-copy .eyebrow {
+  display: inline-flex; padding: 6px 12px; margin-bottom: 16px;
+  border: 1px solid rgb(245 185 66 / 35%); border-radius: var(--radius-pill);
+  background: rgb(245 185 66 / 10%); color: #ffd67a; letter-spacing: .14em;
+}
+.admin-access .welcome-copy h1 { color: #fff; letter-spacing: -.03em; font-size: clamp(2.3rem, 3.6vw, 3.6rem); text-wrap: balance; }
+.admin-access .welcome-copy > p:last-child { color: #b7d0dc; }
+.admin-access .welcome-footer { color: #8fb0c2; }
+
+/* ---------- Formulario en tarjeta flotante */
+.admin-access .form-panel {
+  background:
+    radial-gradient(700px 420px at 100% 0%, rgb(36 149 167 / 12%), transparent 60%),
+    radial-gradient(520px 360px at 0% 100%, rgb(245 185 66 / 9%), transparent 60%),
+    #eef3f7;
+}
+.admin-access .form-container {
+  padding: clamp(28px, 3.4vw, 44px); border: 1px solid rgb(13 61 89 / 9%); border-radius: 24px; background: #fff;
+  box-shadow: 0 2px 4px rgb(13 61 89 / 6%), 0 28px 56px -24px rgb(13 61 89 / 32%);
+}
+.admin-access .form-container .eyebrow.blue { color: #176b87; letter-spacing: .14em; }
+.admin-access .form-container h2 { color: #082c43; letter-spacing: -.03em; }
+.admin-access label { color: #0d3d59; }
+.admin-access input {
+  border-color: #d3dde6; border-radius: 12px; background: #f8fbfc;
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease), background var(--duration-fast) var(--ease);
+}
+.admin-access input:hover { border-color: #b7c7d3; }
+.admin-access input:focus { border-color: #176b87; background: #fff; box-shadow: 0 0 0 4px rgb(23 107 135 / 14%); outline: 0; }
+.admin-access .primary-button {
+  height: 54px; border-radius: 12px; background: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59);
+  font-weight: 800; box-shadow: 0 12px 24px -12px rgb(13 61 89 / 70%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.admin-access .primary-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2495a7, #176b87 60%, #0d3d59); filter: brightness(1.08);
+  box-shadow: 0 16px 30px -14px rgb(13 61 89 / 75%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.admin-access .return-link { margin-top: 22px; text-align: center; }
+.admin-access .return-link a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border-radius: var(--radius-pill); color: #176b87; font: 700 .88rem Montserrat, sans-serif; text-decoration: none;
+}
+.admin-access .return-link a::before {
+  content: ''; width: 16px; height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23176b87' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.admin-access .return-link a:hover { background: #e6f1f5; }
+
+@media (max-width: 850px) {
+  .admin-access .welcome-panel { padding-top: 26px; }
+  .admin-login-3d { top: 70px; width: 78%; height: 210px; }
+  .admin-access .welcome-copy { margin-top: 200px; }
+  .admin-access .form-panel { position: relative; z-index: 2; padding: 0 16px 32px; background: transparent; }
+  .admin-access .form-container { margin-top: -24px; }
+}
+@media (max-width: 520px) {
+  .admin-login-3d { top: 60px; height: 180px; }
+  .admin-access .welcome-copy { margin-top: 170px; }
+  .admin-access .welcome-panel { padding-bottom: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .admin-login-3d { transition: none; } }

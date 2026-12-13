@@ -12,10 +12,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./admin.css">
     <link rel="stylesheet" href="./admin-login.css">
+    <link rel="stylesheet" href="./admin-login-modern.css">
   </head>
   <body class="admin-access">
     <main class="access-page">
       <section class="welcome-panel" aria-labelledby="admin-welcome-title">
+        <canvas class="admin-login-3d" data-scene-3d="admin" aria-hidden="true"></canvas>
         <a class="brand" href="./cursos.html" aria-label="YES EMS, volver al sitio público">
           <img src="./assets/yesems-logo.png" alt="YES EMS" width="1254" height="1254">
         </a>
@@ -45,5 +47,6 @@
       </section>
     </main>
     <script src="./admin-login.js"></script>
+    <script type="module" src="./vendor/scene-3d.js"></script>
   </body>
 </html>
