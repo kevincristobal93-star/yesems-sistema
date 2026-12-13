@@ -35,7 +35,19 @@
     '#mis-inscripciones': '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
     './configuracion.html': '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  };  const links = [...nav.querySelectorAll('a')];
+  };  // Íconos de contorno del menú administrativo, mismo trazo que los del docente.
+  const ADMIN_ICONS = {
+    '#resumen': STUDENT_ICONS['./panel.html'],
+    '#reportes': '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+    '#pagos': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    '#inscripciones': '<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM9 11h6M9 15h4"/>',
+    '#constancias': '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>',
+    '#cursos': STUDENT_ICONS['./panel.html?vista=cursos'],
+    '#aula-prioridad': STUDENT_ICONS['#mi-aula'],
+    '#seguimiento': '<path d="M10 6h11M10 12h11M10 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+    '#respaldos': '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  };
+  const links = [...nav.querySelectorAll('a')];
   const groups = admin ? [
     ['General', ['#resumen','#reportes']],
     ['Operación diaria', ['#pagos','#inscripciones','#constancias']],
@@ -52,7 +64,9 @@
     for (const href of hrefs) {
       const link = links.find(item => item.getAttribute('href') === href);
       if (!link) continue;
-      if (!link.querySelector('svg')) link.insertAdjacentHTML('afterbegin',`<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true">${(!admin && STUDENT_ICONS[href]) || '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>'}</svg>`);
+      const own = (admin ? ADMIN_ICONS : STUDENT_ICONS)[href];
+      if (own) link.querySelector('svg')?.remove();
+      if (!link.querySelector('svg')) link.insertAdjacentHTML('afterbegin',`<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true">${own || '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>'}</svg>`);
       nav.append(link);
     }
   }
