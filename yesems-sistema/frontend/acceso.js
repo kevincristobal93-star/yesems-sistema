@@ -1,14 +1,18 @@
 /* Acceso compartido: no simula verificaciones ni incluye claves privadas. */
 (() => {
   const api = 'https://yesems-sistema-1.onrender.com/api';
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = './acceso.css?v=3'; document.head.append(css);
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = './acceso.css?v=4'; document.head.append(css);
   const dialog = document.createElement('dialog');
   dialog.id = 'verified-access'; dialog.setAttribute('aria-labelledby', 'verified-title');
   dialog.innerHTML = `<button type="button" class="access-close" aria-label="Cerrar">×</button>
-    <img class="access-logo" src="./assets/yesems-logo.png" alt="YES EMS">
-    <p class="access-eyebrow">BIENVENIDO A YES EMS</p><h2 id="verified-title">Iniciar sesión</h2>
+    <header class="access-head">
+    <span class="access-badge"><img class="access-logo" src="./assets/yesems-logo.png" alt="YES EMS"></span>
+    <p class="access-eyebrow">Portal docente · YES EMS</p><h2 id="verified-title">Iniciar sesión</h2>
     <p class="access-intro" id="access-intro">Tus cursos y constancias, en un solo lugar.</p>
+    </header>
+    <div class="access-body">
     <p id="access-course"></p>
+    <div class="access-switch"><p id="access-register-prompt">¿Es tu primera vez? <button type="button" id="access-register-mode">Crear una cuenta</button></p><p id="access-login-prompt" hidden>¿Ya tienes cuenta? <button type="button" id="access-login-mode">Iniciar sesión</button></p></div>
     <section id="access-method-choice" class="access-choice" aria-label="Método de acceso" hidden>
       <button type="button" id="access-choose-google">Continuar con Google</button>
       <button type="button" id="access-choose-email">Continuar con correo</button>
@@ -67,7 +71,7 @@
     <p id="access-message" role="status" aria-live="polite"></p>
     <div id="access-login-help" hidden><button type="button" id="access-return-login">Volver al inicio de sesión</button>
     <button type="button" id="access-recovery-link">¿Olvidaste tu contraseña?</button></div>
-    <div class="access-switch"><p id="access-register-prompt">¿Es tu primera vez? <button type="button" id="access-register-mode">Crear una cuenta</button></p><p id="access-login-prompt" hidden>¿Ya tienes cuenta? <button type="button" id="access-login-mode">Iniciar sesión</button></p></div>`;
+    </div>`;
   document.body.append(dialog);
   const get = id => dialog.querySelector('#' + id);
   get('access-identify').insertBefore(get('access-login-form'), get('access-email-form'));

@@ -117,3 +117,79 @@
 @keyframes access-spin{to{transform:rotate(360deg)}}
 @media(max-width:480px){#verified-access{width:calc(100vw - 32px);max-height:calc(100dvh - 24px);padding:20px 20px 16px}#verified-access .access-logo{width:38px;height:38px}#verified-access h2{font-size:22px}#verified-access .access-intro{margin-bottom:12px}#verified-access .access-steps{margin:8px 0}}
 @media(prefers-reduced-motion:reduce){#verified-access,#verified-access *{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* ——— Rediseño 2026: encabezado nocturno, selector arriba y controles redondeados. Conserva IDs y lógica. ——— */
+#verified-access{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:24px;background:#fff;box-shadow:0 40px 90px -30px rgb(4 26 44 / 70%),0 2px 8px rgb(4 26 44 / 12%);overflow-x:hidden;overflow-y:auto}
+#verified-access::backdrop{background:rgb(4 22 38 / 72%);backdrop-filter:blur(6px)}
+#verified-access .access-head{position:relative;overflow:hidden;padding:30px 32px 26px;text-align:center;color:#e7f1f6;background:radial-gradient(420px 220px at 90% 0%,rgb(36 149 167 / 38%),transparent 70%),radial-gradient(320px 200px at 0% 100%,rgb(197 239 168 / 12%),transparent 70%),linear-gradient(130deg,#041a2c 0%,#06243a 50%,#0d3d59 100%)}
+#verified-access .access-head::before{content:"";position:absolute;inset:0;opacity:.55;pointer-events:none;background-image:linear-gradient(rgb(255 255 255 / 5%) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255 / 5%) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(180deg,#000,transparent 90%)}
+#verified-access .access-head>*{position:relative}
+#verified-access .access-badge{display:grid;width:64px;height:64px;margin:0 auto 14px;place-items:center;border:1px solid rgb(255 255 255 / 16%);border-radius:20px;background:rgb(255 255 255 / 92%);box-shadow:0 12px 26px -12px rgb(0 0 0 / 60%)}
+#verified-access .access-badge .access-logo{width:48px;height:48px;margin:0}
+#verified-access .access-eyebrow{display:block;margin:0 0 8px;color:var(--mint,#c5efa8);font:800 10.5px Montserrat,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+#verified-access .access-head h2{margin:0 36px 8px;color:#fff;font:800 26px/1.15 Montserrat,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+#verified-access .access-head .access-intro{max-width:340px;margin:0 auto;color:#b9cfdc;font-size:13.5px;line-height:1.55}
+#verified-access .access-close{position:absolute;z-index:2;top:14px;right:14px;display:grid;width:38px;height:38px;place-items:center;padding:0;border:1px solid rgb(255 255 255 / 16%);border-radius:12px;background:rgb(255 255 255 / 8%);color:#e7f1f6;font-size:24px;line-height:1}
+#verified-access .access-close:hover{background:rgb(255 255 255 / 18%);color:#fff}
+#verified-access .access-body{padding:22px 32px 26px}
+#verified-access #access-course{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#eef7fa;color:#176b87;font-size:13px;text-align:center}
+
+/* Selector Iniciar sesión / Crear cuenta: pestañas sobre riel claro. */
+#verified-access .access-switch{margin:0 0 20px;padding:5px;border:0;border-radius:14px;background:#eef3f7;gap:5px}
+#verified-access .access-switch button{min-height:42px;border-radius:10px!important;transition:background .16s ease,box-shadow .16s ease}
+#verified-access #access-login-mode::after,#verified-access #access-register-mode::after{font:700 13.5px/1.2 Montserrat,'Open Sans',sans-serif;color:#5d7587}
+#verified-access:is([data-mode="choice"],[data-mode="email-choice"],[data-mode="google"],[data-mode="login"]) #access-login-mode,#verified-access[data-mode="register"] #access-register-mode{background:#fff!important;box-shadow:0 4px 12px -4px rgb(6 36 58 / 30%)}
+#verified-access:is([data-mode="choice"],[data-mode="email-choice"],[data-mode="google"],[data-mode="login"]) #access-login-mode::after,#verified-access[data-mode="register"] #access-register-mode::after{color:#0b304a}
+
+/* Google y separador. */
+#verified-access .access-provider{margin:0 0 4px}
+#verified-access #access-google{min-height:44px}
+#verified-access .access-divider{margin:16px 0 14px;color:#7a8a9a;font-size:12px}
+#verified-access .access-divider:before,#verified-access .access-divider:after{background:#e3eaf0}
+
+/* Campos. */
+#verified-access label{color:#0d3d59;font:700 12.5px 'Open Sans',sans-serif}
+#verified-access input{height:48px;margin:6px 0 14px;padding:10px 14px;border:1px solid #d5e0e8;border-radius:14px;background:#f7fafc;color:#17233d;font-size:14.5px;transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+#verified-access input:hover{border-color:#b7c7d3}
+#verified-access input:focus{outline:0;border-color:#176b87;background:#fff;box-shadow:0 0 0 4px rgb(23 107 135 / 14%)}
+#verified-access input::placeholder{color:#9aa9b6;font-weight:400}
+#verified-access #access-code{letter-spacing:.4em;font-size:22px;font-weight:700}
+#verified-access #access-verified-email{background:#ecf8f1;border-color:#bfe3cf;color:#136b4f}
+
+/* Botón principal y secundarios. */
+#verified-access button[type=submit],#verified-access #access-profile-next{width:100%;min-height:50px;margin:6px 0 6px;border:0;border-radius:999px;background:linear-gradient(135deg,#2495a7,#176b87 60%,#0d3d59);box-shadow:0 14px 26px -14px rgb(13 61 89 / 75%);color:#fff;font:700 14.5px Montserrat,'Open Sans',sans-serif;letter-spacing:.01em}
+#verified-access button[type=submit]:not(:disabled):hover,#verified-access #access-profile-next:hover{background:linear-gradient(135deg,#2495a7,#176b87 60%,#0d3d59);filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 18px 30px -14px rgb(13 61 89 / 80%)}
+#verified-access #access-login-form{display:grid}
+#verified-access #access-login-form>label{display:block}
+#verified-access #access-recover,#verified-access #access-other{justify-self:center;display:inline-block;width:auto;min-height:34px;margin:4px 0 0;padding:4px 6px;border:0;background:transparent;color:#176b87;font:600 12.5px 'Open Sans',sans-serif;text-decoration:none}
+#verified-access #access-recover:hover,#verified-access #access-other:hover{color:#0b304a;text-decoration:underline;text-underline-offset:3px}
+#verified-access #access-login-form{grid-template-columns:1fr 1fr;column-gap:8px}
+#verified-access #access-login-form>:not(#access-recover):not(#access-other){grid-column:1/-1}
+#verified-access #access-recover{justify-self:end}#verified-access #access-other{justify-self:start}
+#verified-access button[type=button]:not(.access-close):not(#access-recover):not(#access-other):not(#access-profile-next):not(.access-switch button){min-height:44px;border:1px solid #d5e0e8;border-radius:999px;background:#fff;color:#176b87;font:700 13px 'Open Sans',sans-serif}
+#verified-access button.access-back,#verified-access #access-verify-again{border:0!important;background:transparent!important;text-decoration:underline;text-underline-offset:3px}
+
+/* Pasos del registro. */
+#verified-access .access-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 18px;font:700 10.5px 'Open Sans',sans-serif;color:#7a8a9a}
+#verified-access .access-steps li{padding:8px 4px 0;border-bottom:0;border-top:3px solid #e3eaf0;text-align:center}
+#verified-access .access-steps [aria-current=step]{border-color:#176b87;color:#0b304a}
+
+/* Avisos. */
+#verified-access .access-note{margin:4px 0 12px;color:#62708a;font-size:12px;line-height:1.5}
+#verified-access #access-message{margin:10px 0 0;padding:11px 13px;border:1px solid #f3dfa6;border-radius:12px;background:#fff8e6;color:#6b4e00;font-size:12.5px;line-height:1.5}
+#verified-access #access-login-help{margin-top:8px}
+#verified-access a{color:#176b87;font-weight:600}
+#verified-access :is(button,a):focus-visible{outline:3px solid #2495a7;outline-offset:2px}
+
+@media(max-width:480px){
+  #verified-access{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:20px}
+  #verified-access .access-head{padding:24px 20px 20px}
+  #verified-access .access-badge{width:54px;height:54px;border-radius:16px;margin-bottom:10px}
+  #verified-access .access-badge .access-logo{width:40px;height:40px}
+  #verified-access .access-head h2{font-size:22px;margin:0 30px 6px}
+  #verified-access .access-body{padding:18px 18px 20px}
+  #verified-access #access-recover,#verified-access #access-other{display:block;width:100%;min-height:32px;margin:2px 0 0;text-align:center}
+}
+#verified-access #access-login-prompt{order:-1}
+#verified-access .access-switch button{border-color:transparent!important}
+#verified-access:is([data-mode="choice"],[data-mode="email-choice"],[data-mode="google"],[data-mode="login"]) #access-register-mode,#verified-access[data-mode="register"] #access-login-mode{background:transparent!important;box-shadow:none}
