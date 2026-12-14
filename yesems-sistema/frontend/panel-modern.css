@@ -286,7 +286,7 @@
   background: rgb(4 26 44 / 55%); color: #e3f0f4; border: 1px solid rgb(255 255 255 / 18%);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
-.panel-modern main .catalog-tile :is(.course-price, .price) {
+.panel-modern main .catalog-tile :is(.course-price, .price):not(.price-box) {
   padding: 14px 16px; border: 1px solid var(--pm-border); border-radius: 14px; background: #f6f9fb; color: var(--navy-deep, #082c43);
 }
 .panel-modern main .course-more-button {

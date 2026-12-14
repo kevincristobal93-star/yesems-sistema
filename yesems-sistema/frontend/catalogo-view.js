@@ -18,6 +18,15 @@
     if (course.oferta_provisional || course.precio == null) return 'Costo por confirmar';
     return `${money.format(Number(course.precio))} por curso completo`;
   }
+  // Recuadro de precio de la tarjeta: etiqueta, importe y nota; las propuestas muestran el costo pendiente.
+  function priceBox(course, className) {
+    const pending = course.oferta_provisional || course.precio == null;
+    return `<div class="${className} price-box${pending ? ' is-pending' : ''}">
+        <span class="price-box-label">Inversión</span>
+        ${pending ? '<strong class="price-box-amount">Costo por confirmar</strong>'
+          : `<strong class="price-box-amount">${money.format(Number(course.precio))}<small>MXN</small></strong><span class="price-box-note">Curso completo</span>`}
+      </div>`;
+  }
   const duration = (course) => `${escapeHtml(course.duracion_horas ?? '—')} horas${course.duracion_aproximada ? ' aproximadamente' : ''}`;
   const countValue = value => (typeof value === 'number' || typeof value === 'string' && value.trim() !== '') && Number.isSafeInteger(Number(value)) && Number(value) >= 0;
   const hasCapacity = course => course.control_cupo !== false && (countValue(course.cupo) || countValue(course.lugares_disponibles) || course.cupo_lleno === true);
@@ -80,7 +89,7 @@
       <${title}>${escapeHtml(course.nombre || 'Curso YES EMS')}</${title}>
       <p class="${cls('description')} catalog-summary">${escapeHtml(course.descripcion || 'Consulta los detalles con nuestro equipo.')}</p>
       <div class="${cls('data')}"><span>${duration(course)}${provisional ? ' sugeridas' : ''}</span>${!provisional ? '<span>100% en línea · a tu ritmo</span>' : ''}</div>
-      <p class="${cls('price')}">${price(course)}</p>
+      ${priceBox(course, cls('price'))}
       ${action}
     </article>`;
   }

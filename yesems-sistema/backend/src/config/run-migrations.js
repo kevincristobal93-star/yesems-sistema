@@ -70,6 +70,7 @@ async function runStartupMigrations() {
   await pool.query(await fs.readFile(path.resolve(__dirname, '../../database/migrations/018_self_paced_course_exams.sql'), 'utf8'));
   await pool.query(await fs.readFile(path.resolve(__dirname, '../../database/migrations/019_docencia_2027_courses.sql'), 'utf8'));
   await pool.query(await fs.readFile(path.resolve(__dirname, '../../database/migrations/020_docencia_2027_covers.sql'), 'utf8'));
+  await pool.query(await fs.readFile(path.resolve(__dirname, '../../database/migrations/021_retire_docencia_proposal.sql'), 'utf8'));
   await seedCatalog();
   await bootstrapInitialAdmin();
 }
