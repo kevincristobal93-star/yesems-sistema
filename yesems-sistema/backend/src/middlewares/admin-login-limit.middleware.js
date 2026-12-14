@@ -21,8 +21,10 @@ function getClientIp(req, production = process.env.NODE_ENV === 'production') {
 
 async function limitAdminLogin(req, res, next) {
   const ip = getClientIp(req);
-  const email = typeof req.body?.email === 'string'
-    ? req.body.email.trim().toLowerCase().slice(0, 151)
+  // Clave de administrador o, en cuentas anteriores, el correo.
+  const identifier = req.body?.clave ?? req.body?.email;
+  const email = typeof identifier === 'string'
+    ? identifier.trim().toLowerCase().slice(0, 151)
     : '';
 
   try {

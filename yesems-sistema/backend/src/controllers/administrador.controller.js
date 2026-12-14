@@ -80,51 +80,62 @@ const listarAdministradores = async (req, res) => {
   }
 };
 
+// Clave de administrador: 3 a 40 letras, números, punto, guion o guion bajo; no distingue mayúsculas.
+const CLAVE_VALIDA = /^[a-z0-9._-]{3,40}$/i;
+const texto = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+
 // POST /api/administradores/registrar
 const registrarAdmin = async (req, res) => {
   try {
-    const { nombre, apellido, email, password } = req.body;
+    const nombre = texto(req.body.nombre, 100);
+    const apellido = texto(req.body.apellido, 100);
+    const clave = texto(req.body.clave, 41).toLowerCase();
+    const { password } = req.body;
 
-    if (!nombre || !apellido || !email || !password) {
-      return res.status(400).json({ ok: false, mensaje: 'nombre, apellido, email y password son obligatorios' });
+    if (!nombre || !apellido || !clave || typeof password !== 'string' || !password) {
+      return res.status(400).json({ ok: false, mensaje: 'Nombre, apellido, clave de administrador y contraseña son obligatorios' });
     }
-    if (password.length < 8) {
-      return res.status(400).json({ ok: false, mensaje: 'La contraseña debe tener al menos 8 caracteres' });
+    if (!CLAVE_VALIDA.test(clave)) {
+      return res.status(400).json({ ok: false, mensaje: 'La clave debe tener de 3 a 40 caracteres: letras sin acentos, números, punto, guion o guion bajo' });
+    }
+    if (password.length < 8 || password.length > 128) {
+      return res.status(400).json({ ok: false, mensaje: 'La contraseña debe tener entre 8 y 128 caracteres' });
     }
 
     const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
-    const nuevoAdmin = await adminModel.crearAdmin({ nombre, apellido, email, password_hash });
+    const nuevoAdmin = await adminModel.crearAdmin({ nombre, apellido, clave, password_hash });
 
     res.status(201).json({ ok: true, administrador: nuevoAdmin });
   } catch (error) {
     if (error.code === '23505') {
-      return res.status(409).json({ ok: false, mensaje: 'Ya existe un administrador con ese email' });
+      return res.status(409).json({ ok: false, mensaje: 'Esa clave de administrador ya está en uso. Elige otra.' });
     }
     sendInternalError(res, error, 'Error al registrar administrador');
   }
 };
 
-// POST /api/administradores/login
+// POST /api/administradores/login: clave de administrador (o correo de cuentas anteriores) y contraseña.
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const identificador = texto(req.body.clave ?? req.body.email, 150);
+    const { password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ ok: false, mensaje: 'email y password son obligatorios' });
+    if (!identificador || typeof password !== 'string' || !password) {
+      return res.status(400).json({ ok: false, mensaje: 'Escribe tu clave de administrador y tu contraseña' });
     }
 
-    const admin = await adminModel.obtenerAdminPorEmail(email);
+    const admin = await adminModel.obtenerAdminParaAcceso(identificador);
     if (!admin || !admin.activo) {
-      return res.status(401).json({ ok: false, mensaje: 'Credenciales inválidas' });
+      return res.status(401).json({ ok: false, mensaje: 'Clave o contraseña incorrecta' });
     }
 
     const passwordValido = await bcrypt.compare(password, admin.password_hash);
     if (!passwordValido) {
-      return res.status(401).json({ ok: false, mensaje: 'Credenciales inválidas' });
+      return res.status(401).json({ ok: false, mensaje: 'Clave o contraseña incorrecta' });
     }
 
     const token = jwt.sign(
-      { id_administrador: admin.id_administrador, email: admin.email },
+      { id_administrador: admin.id_administrador, clave: admin.clave },
       process.env.JWT_SECRET,
       { expiresIn: '8h' }
     );
@@ -136,11 +147,34 @@ const login = async (req, res) => {
         id_administrador: admin.id_administrador,
         nombre: admin.nombre,
         apellido: admin.apellido,
+        clave: admin.clave,
         email: admin.email,
       },
     });
   } catch (error) {
     sendInternalError(res, error, 'Error al iniciar sesión de administrador');
+  }
+};
+
+// PATCH /api/administradores/mi-contrasena: cada administrador cambia la suya con la actual.
+const cambiarMiPassword = async (req, res) => {
+  try {
+    const { actual, nueva } = req.body;
+    if (typeof actual !== 'string' || typeof nueva !== 'string' || !actual || !nueva) {
+      return res.status(400).json({ ok: false, mensaje: 'Escribe tu contraseña actual y la nueva' });
+    }
+    if (nueva.length < 8 || nueva.length > 128) {
+      return res.status(400).json({ ok: false, mensaje: 'La nueva contraseña debe tener entre 8 y 128 caracteres' });
+    }
+    const id = Number(req.admin?.id_administrador);
+    const hash = await adminModel.obtenerHashPorId(id);
+    if (!hash || !(await bcrypt.compare(actual, hash))) {
+      return res.status(400).json({ ok: false, mensaje: 'La contraseña actual no es correcta' });
+    }
+    await adminModel.actualizarPassword(id, await bcrypt.hash(nueva, SALT_ROUNDS));
+    res.json({ ok: true, mensaje: 'Contraseña actualizada' });
+  } catch (error) {
+    sendInternalError(res, error, 'Error al cambiar la contraseña');
   }
 };
 
@@ -180,6 +214,7 @@ const desactivarAdmin = async (req, res) => {
 };
 
 module.exports = {
+  cambiarMiPassword,
   listarPagosPendientes,
   validarPago,
   descargarComprobantePago,

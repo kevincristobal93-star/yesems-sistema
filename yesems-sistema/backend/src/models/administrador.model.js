@@ -1,22 +1,30 @@
 const pool = require('../config/db');
 
-const obtenerAdministradores = async () => (await pool.query('SELECT id_administrador, nombre, apellido, email, activo, created_at FROM administradores WHERE activo = true ORDER BY nombre ASC')).rows;
+const PUBLIC_FIELDS = 'id_administrador, nombre, apellido, clave, email, activo, created_at';
+const obtenerAdministradores = async () => (await pool.query(`SELECT ${PUBLIC_FIELDS} FROM administradores WHERE activo = true ORDER BY nombre ASC, apellido ASC`)).rows;
 const obtenerAdminPorEmail = async (email) => (await pool.query('SELECT * FROM administradores WHERE email = $1', [email])).rows[0];
-const obtenerAdminPorId = async (id) => (await pool.query('SELECT id_administrador, nombre, apellido, email, activo, created_at FROM administradores WHERE id_administrador = $1', [id])).rows[0];
+// Acceso: primero por clave de administrador; el correo se acepta para cuentas anteriores.
+const obtenerAdminParaAcceso = async (identificador) => (await pool.query(
+  `SELECT * FROM administradores WHERE lower(clave) = lower($1) OR lower(email) = lower($1)
+   ORDER BY (lower(clave) = lower($1)) DESC NULLS LAST LIMIT 1`, [identificador])).rows[0];
+const obtenerAdminPorId = async (id) => (await pool.query(`SELECT ${PUBLIC_FIELDS} FROM administradores WHERE id_administrador = $1`, [id])).rows[0];
+const obtenerHashPorId = async (id) => (await pool.query('SELECT password_hash FROM administradores WHERE id_administrador = $1 AND activo = true', [id])).rows[0]?.password_hash;
+const actualizarPassword = async (id, password_hash) => (await pool.query(
+  'UPDATE administradores SET password_hash = $2 WHERE id_administrador = $1 AND activo = true RETURNING id_administrador', [id, password_hash])).rowCount > 0;
 
-const crearAdmin = async ({ nombre, apellido, email, password_hash }) => {
+const crearAdmin = async ({ nombre, apellido, clave, email = null, password_hash }) => {
   const resultado = await pool.query(
-    `INSERT INTO administradores (nombre, apellido, email, password_hash)
-     VALUES ($1, $2, $3, $4)
-     RETURNING id_administrador, nombre, apellido, email, activo, created_at`,
-    [nombre, apellido, email, password_hash]
+    `INSERT INTO administradores (nombre, apellido, clave, email, password_hash)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING ${PUBLIC_FIELDS}`,
+    [nombre, apellido, clave, email, password_hash]
   );
   return resultado.rows[0];
 };
 
 const desactivarAdmin = async (id) => {
   const resultado = await pool.query(
-    'UPDATE administradores SET activo = false WHERE id_administrador = $1 AND activo = true RETURNING id_administrador, nombre, apellido, email, activo, created_at',
+    `UPDATE administradores SET activo = false WHERE id_administrador = $1 AND activo = true RETURNING ${PUBLIC_FIELDS}`,
     [id]
   );
   return resultado.rows[0];
@@ -65,4 +73,4 @@ const obtenerReportesIniciales = async () => {
   return { generales: generales.rows[0], por_curso: porCurso.rows, por_mes: porMes.rows };
 };
 
-module.exports = { obtenerAdministradores, obtenerAdminPorEmail, obtenerAdminPorId, crearAdmin, desactivarAdmin, contarAdministradoresActivos, obtenerResumenPanel, obtenerPagosPendientes, validarPago, cancelarInscripcionAdmin, obtenerReportesIniciales };
+module.exports = { obtenerAdministradores, obtenerAdminPorEmail, obtenerAdminParaAcceso, obtenerHashPorId, actualizarPassword, obtenerAdminPorId, crearAdmin, desactivarAdmin, contarAdministradoresActivos, obtenerResumenPanel, obtenerPagosPendientes, validarPago, cancelarInscripcionAdmin, obtenerReportesIniciales };

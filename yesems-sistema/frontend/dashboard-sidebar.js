@@ -45,6 +45,7 @@
     '#cursos': STUDENT_ICONS['./panel.html?vista=cursos'],
     '#aula-prioridad': STUDENT_ICONS['#mi-aula'],
     '#seguimiento': '<path d="M10 6h11M10 12h11M10 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+    '#equipo': '<path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.6 4-1.3 7-5.2 7-9.6V6l-7-3Z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.6 15.6c.8-1.4 2-2.1 3.4-2.1s2.6.7 3.4 2.1"/>',
     '#respaldos': '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   };
   const links = [...nav.querySelectorAll('a')];
@@ -52,7 +53,7 @@
     ['General', ['#resumen','#reportes']],
     ['Operación diaria', ['#pagos','#inscripciones','#constancias']],
     ['Cursos y contenido', ['#cursos','#aula-prioridad','#seguimiento']],
-    ['Sistema', ['#respaldos']],
+    ['Sistema', ['#equipo','#respaldos']],
   ] : [
     ['General', ['./panel.html']],
     ['Contenidos', ['#mi-aula','./panel.html?vista=cursos']],
@@ -101,6 +102,7 @@
     inscripciones: ['Inscripciones', '#inscripciones'],
     pagos: ['Pagos por validar', '#pagos'],
     constancias: ['Constancias', '#constancias'],
+    equipo: ['Administradores', '#equipo'],
     respaldos: ['Respaldos y recuperación', '#respaldos'],
   } : {
     resumen: ['Mi resumen', '.welcome,.quick-summary,.student-journey,.featured-section,.activity-section,#complete-enrollment-banner,#course-deadline-alerts'],

@@ -147,6 +147,32 @@ integration('Proceso real de inscripción, avance y constancia (PostgreSQL aisla
     if (pool) await pool.end();
   });
 
+  test('administradores entran con clave y contraseña, dan de alta a otros y cambian su contraseña', async () => {
+    // La migración da clave a las cuentas anteriores sin quitarles el acceso por correo.
+    await pool.query(await fs.readFile(path.join(__dirname, '../database/migrations/022_admin_access_key.sql'), 'utf8'));
+    const own = (await pool.query('SELECT clave FROM administradores WHERE id_administrador=$1', [admin.id_administrador])).rows[0];
+    expect(own.clave).toMatch(/^[a-z0-9._-]{3,40}$/);
+    expect((await request('POST', '/administradores/login', { body: { clave: own.clave.toUpperCase(), password }, status: 200 })).json.administrador.clave).toBe(own.clave);
+
+    const clave = `coord-${Date.now()}`;
+    const nuevo = await request('POST', '/administradores/registrar', { token: admin.token, status: 201, body: { nombre: 'Coordinación', apellido: 'Prueba', clave, password: 'Inicial2026!' } });
+    expect(nuevo.json.administrador).toMatchObject({ clave, email: null, activo: true });
+    await request('POST', '/administradores/registrar', { token: admin.token, status: 409, body: { nombre: 'Otra', apellido: 'Prueba', clave: clave.toUpperCase(), password: 'Inicial2026!' } });
+    await request('POST', '/administradores/registrar', { token: admin.token, status: 400, body: { nombre: 'Otra', apellido: 'Prueba', clave: 'con espacio', password: 'Inicial2026!' } });
+    await request('POST', '/administradores/registrar', { token: alumno.token, status: 403, body: { nombre: 'X', apellido: 'Y', clave: 'intruso', password: 'Inicial2026!' } });
+    expect((await request('GET', '/administradores', { token: admin.token, status: 200 })).json.administradores.some(a => a.clave === clave)).toBe(true);
+
+    await request('POST', '/administradores/login', { body: { clave, password: 'equivocada' }, status: 401 });
+    const coord = (await request('POST', '/administradores/login', { body: { clave, password: 'Inicial2026!' }, status: 200 })).json.token;
+    await request('PATCH', '/administradores/mi-contrasena', { token: coord, status: 400, body: { actual: 'mal', nueva: 'Nueva2026!!' } });
+    await request('PATCH', '/administradores/mi-contrasena', { token: coord, status: 200, body: { actual: 'Inicial2026!', nueva: 'Nueva2026!!' } });
+    await request('POST', '/administradores/login', { body: { clave, password: 'Inicial2026!' }, status: 401 });
+    await request('POST', '/administradores/login', { body: { clave, password: 'Nueva2026!!' }, status: 200 });
+
+    await request('DELETE', `/administradores/${nuevo.json.administrador.id_administrador}`, { token: admin.token, status: 200 });
+    await request('POST', '/administradores/login', { body: { clave, password: 'Nueva2026!!' }, status: 401 });
+  });
+
   test('la baja de Excel conserva inscripción, pago y constancia y no lo recrea al reiniciar', async () => {
     const c = (await pool.query('INSERT INTO cursos (id_categoria,nombre,duracion_horas,precio,cupo) VALUES ($1,$2,20,500,25) RETURNING id_curso', [category, 'Introducción a Excel'])).rows[0].id_curso;
     const inscription = (await pool.query("INSERT INTO inscripciones (id_usuario,id_curso,monto_total,estado) VALUES ($1,$2,500,'completada') RETURNING id_inscripcion", [alumno.id,c])).rows[0].id_inscripcion;

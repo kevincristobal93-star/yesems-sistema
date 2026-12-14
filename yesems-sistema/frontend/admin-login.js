@@ -8,7 +8,7 @@ form.addEventListener('submit', async (event) => {
   if (!form.checkValidity()) { form.reportValidity(); return; }
   button.disabled = true; button.textContent = 'Ingresando...';
   try {
-    const response = await fetch(`${API_URL}/administradores/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value}) });
+    const response = await fetch(`${API_URL}/administradores/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({clave:document.querySelector('#clave').value.trim(),password:document.querySelector('#password').value}) });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.mensaje || data.error || 'No fue posible iniciar sesión.');
     localStorage.setItem('yesems_admin_token', data.token);

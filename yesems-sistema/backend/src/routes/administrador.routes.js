@@ -6,6 +6,7 @@ const verificarAdministrador = require('../middlewares/admin.middleware');
 // Rutas públicas (no requieren token)
 router.post('/login', require('../middlewares/admin-login-limit.middleware'), adminController.login);
 router.post('/registrar', verificarAdministrador, adminController.registrarAdmin);
+router.patch('/mi-contrasena', verificarAdministrador, adminController.cambiarMiPassword);
 router.get('/resumen', verificarAdministrador, adminController.obtenerResumen);
 router.get('/reportes', verificarAdministrador, adminController.obtenerReportes);
 router.get('/pagos-pendientes', verificarAdministrador, adminController.listarPagosPendientes);

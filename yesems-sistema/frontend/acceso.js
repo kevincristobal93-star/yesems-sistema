@@ -67,8 +67,7 @@
     <p id="access-message" role="status" aria-live="polite"></p>
     <div id="access-login-help" hidden><button type="button" id="access-return-login">Volver al inicio de sesión</button>
     <button type="button" id="access-recovery-link">¿Olvidaste tu contraseña?</button></div>
-    <div class="access-switch"><p id="access-register-prompt">¿Es tu primera vez? <button type="button" id="access-register-mode">Crear una cuenta</button></p><p id="access-login-prompt" hidden>¿Ya tienes cuenta? <button type="button" id="access-login-mode">Iniciar sesión</button></p></div>
-    <a class="access-admin" href="./admin-login.html">Acceso administrativo</a>`;
+    <div class="access-switch"><p id="access-register-prompt">¿Es tu primera vez? <button type="button" id="access-register-mode">Crear una cuenta</button></p><p id="access-login-prompt" hidden>¿Ya tienes cuenta? <button type="button" id="access-login-mode">Iniciar sesión</button></p></div>`;
   document.body.append(dialog);
   const get = id => dialog.querySelector('#' + id);
   get('access-identify').insertBefore(get('access-login-form'), get('access-email-form'));
