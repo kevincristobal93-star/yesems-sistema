@@ -30,13 +30,22 @@
   const publicImages = course => (Array.isArray(course.imagenes_publicas) ? course.imagenes_publicas : [])
     .filter(item => item && Number.isSafeInteger(Number(item.id_imagen)) && Number(item.id_imagen) > 0);
   const imageUrl = (course, image) => `https://yesems-sistema-1.onrender.com/api/cursos/${encodeURIComponent(course.id_curso)}/imagenes/${Number(image.id_imagen)}`;
+  // Portadas propias del sitio, por clave de catálogo; una imagen subida por administración tiene prioridad.
+  const COVERS = {
+    'docencia-2027-mccems': './assets/portadas/docencia-2027-mccems.jpg',
+    'docencia-2027-acuerdos': './assets/portadas/docencia-2027-acuerdos.jpg',
+    'docencia-2027-usicamm': './assets/portadas/docencia-2027-usicamm.jpg',
+  };
+  const siteCover = course => Object.hasOwn(COVERS, course.catalogo_clave || '') ? COVERS[course.catalogo_clave] : null;
   function cover(course) {
     const first = publicImages(course)[0];
+    const own = first ? null : siteCover(course);
     const category = course.categoria || 'Capacitación';
-    return `<div class="course-cover">
+    return `<div class="course-cover${own ? ' course-cover--art' : ''}">
       <span class="course-cover-initial" aria-hidden="true">${escapeHtml(Array.from(category.trim())[0]?.toLocaleUpperCase('es-MX') || 'Y')}</span>
       ${first ? `<img class="course-cover-photo" src="${imageUrl(course, first)}" alt="${escapeHtml(first.titulo || course.nombre || 'Vista del curso')}" loading="lazy" decoding="async" width="640" height="360">` : ''}
-      <span class="course-cover-tag">${escapeHtml(category)}</span>
+      ${own ? `<img class="course-cover-photo" src="${own}" alt="Portada del curso ${escapeHtml(course.nombre || '')}" loading="lazy" decoding="async" width="1200" height="750">` : ''}
+      ${own ? '' : `<span class="course-cover-tag">${escapeHtml(category)}</span>`}
     </div>`;
   }
   function emptyState(hasCourses = false) {
@@ -88,7 +97,7 @@
       <div class="course-detail-layout">
         <div class="course-detail-media">
           <div class="course-detail-stage">
-            ${first ? `<img class="course-detail-photo" src="${imageUrl}" alt="${escapeHtml(first.titulo)}" loading="eager">` : `<div class="course-detail-placeholder">${icon(course)}<strong>Explora ${escapeHtml(course.nombre || 'este curso')}</strong><span>Las imágenes de presentación aparecerán aquí cuando administración las publique.</span></div>`}
+            ${first ? `<img class="course-detail-photo" src="${imageUrl}" alt="${escapeHtml(first.titulo)}" loading="eager">` : siteCover(course) ? `<img class="course-detail-photo course-detail-photo--art" src="${siteCover(course)}" alt="Portada del curso ${escapeHtml(course.nombre || '')}" loading="eager">` : `<div class="course-detail-placeholder">${icon(course)}<strong>Explora ${escapeHtml(course.nombre || 'este curso')}</strong><span>Las imágenes de presentación aparecerán aquí cuando administración las publique.</span></div>`}
             ${images.length > 1 ? '<button class="course-detail-arrow course-detail-arrow--prev" type="button" data-gallery-step="-1" aria-label="Imagen anterior"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><button class="course-detail-arrow course-detail-arrow--next" type="button" data-gallery-step="1" aria-label="Imagen siguiente"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>' : ''}
           </div>
           <div class="course-detail-media-footer"><span data-gallery-caption>${first ? `${escapeHtml(first.titulo)} · Imagen 1 de ${images.length}` : 'Vista previa del curso'}</span>

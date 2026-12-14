@@ -171,3 +171,6 @@
   .course-detail-dialog .course-detail-copy h2 { font-size: 1.55rem; }
 }
 @media (prefers-reduced-motion: reduce) { .course-detail-dialog .course-detail-close { transition: none; } .course-detail-dialog .course-detail-close:hover { transform: none; } }
+
+/* Portadas propias del sitio: se ven completas sobre el mismo azul noche del escenario. */
+.course-detail-dialog .course-detail-photo--art { object-fit: contain; background: #06213a; }
