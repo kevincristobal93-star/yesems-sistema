@@ -85,7 +85,7 @@
 .builder-button--ghost:hover { background: #f1f7fa; }
 .builder-button--accent { background: linear-gradient(135deg, #ffd06a, #f0a92c); color: #3b2600; }
 .builder-button--danger { border: 1px solid #f0c3bd; background: #fff; color: #b42318; box-shadow: none; }
-.builder-button--danger:hover { background: #fdf0ee; }
+:is(.builder-button--danger):hover { background: #fdf0ee; }
 .builder-link { text-decoration: none; font-weight: 700; border-radius: 6px; }
 .builder-link:hover { background: #eef5f8; }
 

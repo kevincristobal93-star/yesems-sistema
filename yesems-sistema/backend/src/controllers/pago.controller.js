@@ -10,6 +10,8 @@ const mercadoPago = require('../services/mercado-pago.service');
 const mercadoPagoModel = require('../models/mercado-pago.model');
 
 const METODOS_VALIDOS = ['efectivo', 'transferencia'];
+// Desde su página de pago el alumno solo registra transferencias; el efectivo lo registra administración.
+const METODOS_ALUMNO = ['transferencia'];
 const ESTADOS_VALIDOS = ['pendiente', 'completado', 'cancelado'];
 
 const obtenerPagoPropio = async (req, res) => {
@@ -18,7 +20,7 @@ const obtenerPagoPropio = async (req, res) => {
     positiveId(id_inscripcion);
     const resultado = await pool.query(
       `SELECT i.id_inscripcion, i.monto_total, i.estado AS estado_inscripcion,
-              c.nombre AS curso_nombre, c.descripcion AS curso_descripcion,
+              c.nombre AS curso_nombre, c.descripcion AS curso_descripcion, c.catalogo_clave AS curso_clave,
               h.modalidad AS disponibilidad_modalidad, h.dia_semana AS disponibilidad_dia,
               h.hora_inicio AS disponibilidad_hora_inicio, h.hora_fin AS disponibilidad_hora_fin,
               h.informacion_adicional AS disponibilidad_informacion, h.notas AS disponibilidad_notas,
@@ -34,7 +36,7 @@ const obtenerPagoPropio = async (req, res) => {
        LEFT JOIN horarios h ON h.id_horario = i.id_horario
        LEFT JOIN pagos p ON p.id_inscripcion = i.id_inscripcion
        WHERE i.id_inscripcion = $1 AND i.id_usuario = $2
-       GROUP BY i.id_inscripcion, c.nombre, c.descripcion, h.modalidad, h.dia_semana, h.hora_inicio,
+       GROUP BY i.id_inscripcion, c.nombre, c.descripcion, c.catalogo_clave, h.modalidad, h.dia_semana, h.hora_inicio,
                 h.hora_fin, h.informacion_adicional, h.notas, u.folio`,
       [id_inscripcion, req.admin.id_usuario]
     );
@@ -86,6 +88,28 @@ const cancelarCheckoutMercadoPago = async (req, res) => {
   }
 };
 
+// El alumno retira su comprobante pendiente para cambiar de método o subir uno corregido.
+// Solo mientras administración no lo haya revisado; el archivo se conserva en el registro.
+const retirarComprobantePropio = async (req, res) => {
+  try {
+    const idPago = positiveId(req.params.id);
+    const found = (await pool.query(
+      `SELECT p.id_inscripcion FROM pagos p JOIN inscripciones i ON i.id_inscripcion = p.id_inscripcion
+       WHERE p.id_pago = $1 AND i.id_usuario = $2 AND p.metodo_pago IN ('efectivo', 'transferencia')`,
+      [idPago, req.admin.id_usuario])).rows[0];
+    if (!found) throw httpError(404, 'Pago no encontrado');
+    await withEnrollmentLock(found.id_inscripcion, async (client) => {
+      const result = await client.query(
+        `UPDATE pagos SET estado = 'cancelado', mp_status = 'withdrawn'
+         WHERE id_pago = $1 AND estado = 'pendiente' RETURNING id_pago`, [idPago]);
+      if (!result.rowCount) throw httpError(409, 'Este comprobante ya fue revisado por administración y no se puede retirar.');
+    });
+    res.json({ ok: true, mensaje: 'Comprobante retirado. Ya puedes elegir otro método.' });
+  } catch (error) {
+    sendError(res, error);
+  }
+};
+
 const webhookMercadoPago = async (req, res) => {
   try {
     const type = req.query.type || req.query.topic || req.body?.type;
@@ -119,8 +143,8 @@ const crearPagoPropio = async (req, res) => {
   try {
     const { id_inscripcion, metodo_pago, referencia } = req.body;
     positiveId(id_inscripcion);
-    if (!METODOS_VALIDOS.includes(metodo_pago)) {
-      throw httpError(400, `metodo_pago debe ser uno de: ${METODOS_VALIDOS.join(', ')}`);
+    if (!METODOS_ALUMNO.includes(metodo_pago)) {
+      throw httpError(400, 'Desde aquí solo puedes registrar una transferencia bancaria o pagar con Mercado Pago.');
     }
     if (!req.file) {
       throw httpError(400, 'Adjunta el comprobante de pago en PDF, JPG o PNG.');
@@ -287,6 +311,7 @@ const resumenPorInscripcion = async (req, res) => {
 module.exports = {
   crearCheckoutMercadoPago,
   cancelarCheckoutMercadoPago,
+  retirarComprobantePropio,
   webhookMercadoPago,
   obtenerPagoPropio,
   crearPagoPropio,

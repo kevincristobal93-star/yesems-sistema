@@ -212,7 +212,7 @@ integration('Mercado Pago: checkout, webhook firmado y confirmación del pago (P
     configure();
   });
 
-  test('checkout abandonado: el alumno lo cancela y puede pagar en efectivo o transferencia', async () => {
+  test('checkout abandonado: el alumno lo cancela y puede pagar por transferencia', async () => {
     const id = await enrollment(400);
     await api('/pagos/mio/mercado-pago', { method: 'POST', token: alumno, body: { id_inscripcion: id } });
     const [pending] = await pagos(id);
@@ -225,10 +225,25 @@ integration('Mercado Pago: checkout, webhook firmado y confirmación del pago (P
     expect((await api(`/pagos/mio/${pending.id_pago}/cancelar-mercado-pago`, { method: 'POST', token: alumno })).status).toBe(409);
 
     const form = new FormData();
-    form.append('id_inscripcion', String(id)); form.append('metodo_pago', 'efectivo'); form.append('referencia', 'Caja 1');
+    form.append('id_inscripcion', String(id)); form.append('metodo_pago', 'transferencia'); form.append('referencia', 'SPEI 1');
     form.append('comprobante', new Blob([Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n')], { type: 'application/pdf' }), 'recibo.pdf');
     const cash = await realFetch(`${origin}/api/pagos/mio`, { method: 'POST', headers: { Authorization: `Bearer ${alumno}` }, body: form });
-    expect(cash.status).toBe(201); await cash.text();
+    expect(cash.status).toBe(201); const transfer = (await cash.json()).pago;
+
+    // El comprobante se puede retirar mientras siga pendiente, solo por su dueño, y luego elegir otro método.
+    const retirar = (token) => api(`/pagos/mio/${transfer.id_pago}/retirar-comprobante`, { method: 'POST', token });
+    expect((await retirar(otro)).status).toBe(404);
+    expect((await api(`/pagos/mio/${pending.id_pago}/retirar-comprobante`, { method: 'POST', token: alumno })).status).toBe(404);
+    expect((await retirar(alumno)).status).toBe(200);
+    expect((await pagos(id)).find(p => p.id_pago === transfer.id_pago)).toMatchObject({ estado: 'cancelado', mp_status: 'withdrawn' });
+    expect((await retirar(alumno)).status).toBe(409);
+
+    // Desde la página del alumno ya no se registra efectivo.
+    const cashForm = new FormData();
+    cashForm.append('id_inscripcion', String(id)); cashForm.append('metodo_pago', 'efectivo');
+    cashForm.append('comprobante', new Blob([Buffer.from('%PDF-1.4\n%%EOF\n')], { type: 'application/pdf' }), 'recibo.pdf');
+    const cashTry = await realFetch(`${origin}/api/pagos/mio`, { method: 'POST', headers: { Authorization: `Bearer ${alumno}` }, body: cashForm });
+    expect(cashTry.status).toBe(400); await cashTry.text();
 
     // Si de todos modos terminó pagando en Mercado Pago, el pago se registra y no se pierde dinero.
     mpPayment(9000010, mp.preferences.at(-1));
@@ -288,7 +303,7 @@ integration('Mercado Pago: checkout, webhook firmado y confirmación del pago (P
       await browser.navigate(`${origin}/pago.html?inscripcion=${id}&v=1`);
       await browser.waitFor(`!document.querySelector('#payment-layout').hidden`, 'página de pago');
       expect(await browser.evaluate(`document.querySelector('#payment-amount').textContent`)).toContain('650');
-      await browser.fill('#method', 'mercado_pago');
+      await browser.click('#method-mercado-pago');
       expect(await browser.evaluate(`document.querySelector('#submit-button').textContent`)).toBe('Pagar con Mercado Pago');
       expect(await browser.evaluate(`document.querySelector('#receipt').required`)).toBe(false);
       await browser.click('#submit-button');
@@ -308,7 +323,7 @@ integration('Mercado Pago: checkout, webhook firmado y confirmación del pago (P
       expect((await pagos(id))[0]).toMatchObject({ estado: 'cancelado', mp_status: 'abandoned' });
 
       // Un rechazo de tarjeta muestra un mensaje propio, no el de comprobantes.
-      await browser.fill('#method', 'mercado_pago');
+      await browser.click('#method-mercado-pago');
       await browser.click('#submit-button');
       const end2 = Date.now() + 15000;
       while (mp.preferences.length < 2 + preferencesBefore && Date.now() < end2) await new Promise(r => setTimeout(r, 80));
@@ -317,7 +332,7 @@ integration('Mercado Pago: checkout, webhook firmado y confirmación del pago (P
       await browser.navigate(`${origin}/pago.html?inscripcion=${id}&pago=1&resultado=failure`);
       await browser.waitFor(`document.querySelector('#form-message').textContent.includes('Mercado Pago no aprobó')`, 'mensaje de rechazo');
 
-      await browser.fill('#method', 'mercado_pago');
+      await browser.click('#method-mercado-pago');
       await browser.click('#submit-button');
       const end3 = Date.now() + 15000;
       while (mp.preferences.length < 3 + preferencesBefore && Date.now() < end3) await new Promise(r => setTimeout(r, 80));

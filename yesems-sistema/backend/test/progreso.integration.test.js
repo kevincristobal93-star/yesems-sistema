@@ -166,7 +166,7 @@ integration('Proceso real de inscripción, avance y constancia (PostgreSQL aisla
   test('los cuatro cursos cuestan 1000 por 60 horas aproximadas; repetir migraciones conserva ediciones y bajas', async () => {
     const sql = await fs.readFile(path.join(__dirname, '../database/migrations/007_proposed_courses.sql'), 'utf8');
     const confirmedSql = await fs.readFile(path.join(__dirname, '../database/migrations/009_confirmed_courses.sql'), 'utf8');
-    const proposals = (await pool.query('SELECT * FROM cursos WHERE catalogo_clave IS NOT NULL ORDER BY catalogo_clave')).rows;
+    const proposals = (await pool.query("SELECT * FROM cursos WHERE catalogo_clave LIKE 'yesems-%' ORDER BY catalogo_clave")).rows;
     expect(proposals).toHaveLength(4);
     expect(proposals.every((c) => !c.oferta_provisional && Number(c.precio) === 1000 && c.descripcion.includes('Plus:') && c.duracion_aproximada && !c.cupo_confirmado)).toBe(true);
     expect(proposals.map((c) => c.duracion_horas)).toEqual([60, 60, 60, 60]);
@@ -176,7 +176,7 @@ integration('Proceso real de inscripción, avance y constancia (PostgreSQL aisla
     await pool.query(sql);
     await pool.query(confirmedSql);
     await pool.query(confirmedSql);
-    const after = (await pool.query('SELECT * FROM cursos WHERE catalogo_clave IS NOT NULL')).rows;
+    const after = (await pool.query("SELECT * FROM cursos WHERE catalogo_clave LIKE 'yesems-%'")).rows;
     expect(after).toHaveLength(4);
     expect(after.find((c) => c.id_curso === original.id_curso)).toMatchObject({ nombre: 'Edición que debe conservarse', precio: '725.00', activo: false });
     await pool.query('UPDATE cursos SET nombre=$1, precio=$2, activo=true WHERE id_curso=$3', [original.nombre, original.precio, original.id_curso]);
@@ -331,7 +331,7 @@ integration('Proceso real de inscripción, avance y constancia (PostgreSQL aisla
     expect(duplicate.json.inscripcion.id_inscripcion).toBe(id);
     await request('POST', '/pagos/mio', { token: alumno.token, status: 400, body: { id_inscripcion: id, metodo_pago: 'efectivo' } });
     const cashReceipt = new FormData();
-    cashReceipt.set('id_inscripcion',String(id));cashReceipt.set('metodo_pago','efectivo');
+    cashReceipt.set('id_inscripcion',String(id));cashReceipt.set('metodo_pago','transferencia');
     cashReceipt.set('comprobante',new Blob(['%PDF-1.4\nRecibo ficticio\n%%EOF'],{type:'application/pdf'}),'efectivo.pdf');
     const pending = await request('POST', '/pagos/mio', { token: alumno.token, status: 201, body: cashReceipt });
     await request('POST', '/pagos/mio', { token: alumno.token, status: 409, body: cashReceipt });
